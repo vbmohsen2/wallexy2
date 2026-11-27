@@ -41,11 +41,12 @@
           </div>
         </row>
       </div>
-      <row v-if="ordersLength > 6" class="bg-neutral-200 shadow-lg py-2 justify-center">
+      <row v-if="ordersLength > 1" class="bg-neutral-200 shadow-lg py-2 justify-center">
         <btn icon="صفحه قبل" @click.native="page > 1 ? updatePage(--page) : updatePage(1)">
           <icon :name="icons.right" size="20"/>
         </btn>
         <span class="text-md pt-1.5 px-3" v-text="getNumber(page)"/>
+        <span class="text-sm pt-1.5 pr-1" v-text="'/' + getNumber(ordersLength)"/>
         <btn icon="صفحه بعد" @click.native="page < ordersLength ? updatePage(++page) : updatePage(ordersLength)">
           <icon :name="icons.left" size="20"/>
         </btn>

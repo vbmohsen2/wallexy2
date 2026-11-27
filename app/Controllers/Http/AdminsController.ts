@@ -61,26 +61,20 @@ export default class AdminsController {
     return response.ok({slides, middles: middles, banners, brands})
   }
 
-  public async orders({inertia}: HttpContextContract) {
-    const orders = await Order.query().preload('bags').whereIn('state', [0, 3, 4, 5])
-      .orderBy('created_at', 'desc').whereBetween('created_at', [DateTime.now().minus({weeks: 2}).toISO(), DateTime.now().toISO()])
-    return inertia.render('admin/orders/index', {orders})
+  public async orders({request, inertia}: HttpContextContract) {
+    const perPage = 8
+    const type = request.input('type')
+    const number = request.input('number')
+    const page = Math.max(parseInt(request.input('page')) || 1, 1)
+    const filter = type ? 'type=' + type : number ? 'number=' + number : ''
 
-  }
-
-  public async orderType({request, response}: HttpContextContract) {
-    const orders = await Order.query().preload('bags').where('state', request.param('type'))
-      .orderBy('created_at', 'desc').whereBetween('created_at', [DateTime.now().minus({weeks: 4}).toISO(), DateTime.now().toISO()])
-    return response.ok(orders)
-  }
-
-  public async orderNumber({request, response}: HttpContextContract) {
-    const user = await User.findByOrFail('number', request.param('number'))
-    await user.load('orders', (q) => {
-      q.whereIn('state', [0, 3, 4, 5])
-      q.preload('bags')
-    })
-    return response.ok(user.orders)
+    const query = Order.query().whereIn('state', type ? [parseInt(type)] : [0, 3, 4, 5])
+    if (number) {
+      const user = await User.findBy('number', number)
+      query.where('user_id', user ? user.id : 0)
+    }
+    const result = await query.preload('bags').orderBy('created_at', 'desc').paginate(page, perPage)
+    return inertia.render('admin/orders/index', {orders: [...result], ordersPage: result.currentPage, ordersPages: result.lastPage, ordersFilter: filter})
   }
 
   public async showOrder({request, inertia}: HttpContextContract) {

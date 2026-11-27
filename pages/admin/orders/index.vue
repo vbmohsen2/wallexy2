@@ -18,13 +18,13 @@
         <btn @click.native="updateType(5)">تحویل شده</btn>
       </row>
     </card>
-    <card v-if="paginate.length < 1" class="pa-3">
+    <card v-if="orders.length < 1" class="pa-3">
       <div class="mb-0 py-6 body-2 text-center flex justify-center">
         <icon :name="icons.alert" class="mx-1" size="18"/>
         <span>  سفارشی برای نمایش وجود ندارد.</span>
       </div>
     </card>
-    <div v-for="order in paginate" :key="order.id" class="shadow-lg mb-4 rounded-xl border border-neutral-200 overflow-hidden">
+    <div v-for="order in orders" :key="order.id" class="shadow-lg mb-4 rounded-xl border border-neutral-200 overflow-hidden">
       <row class="pr-3 py-1 bg-neutral-200">
         <div class="flex">
           <icon :name="getStateIcon(order.state)" size="20"/>
@@ -54,12 +54,13 @@
         </div>
       </row>
     </div>
-    <row v-if="ordersLength > 6" class="bg-neutral-200 shadow-lg py-2 justify-center">
+    <row v-if="pages > 1" class="bg-neutral-200 shadow-lg py-2 justify-center">
       <btn icon @click.native="page > 1 ? updatePage(--page) : updatePage(1)">
         <icon :name="icons.right" size="20"/>
       </btn>
       <span class="text-md pt-1.5 px-3" v-text="getNumber(page)"/>
-      <btn icon @click.native="page < ordersLength ? updatePage(++page) : updatePage(ordersLength)">
+      <span class="text-sm pt-1.5 pr-1" v-text="'/' + getNumber(pages)"/>
+      <btn icon @click.native="page < pages ? updatePage(++page) : updatePage(pages)">
         <icon :name="icons.left" size="20"/>
       </btn>
     </row>
@@ -72,8 +73,11 @@ export default {
   components :{Sidebar},
   data() {
     return {
-      page: 1,
       searchModel: '',
+      orders: this.$page.props.orders,
+      page: this.$page.props.ordersPage,
+      pages: this.$page.props.ordersPages,
+      ordersFilter: this.$page.props.ordersFilter,
       icons: {
         left: mdiArrowLeft,
         right: mdiArrowRight,
@@ -87,13 +91,6 @@ export default {
         search: mdiMagnify,
         money : mdiCash,
       },
-      orders : this.$page.props.orders,
-      ordersLength : Math.ceil(this.$page.props.orders / 8)
-    }
-  },
-  computed: {
-    paginate() {
-      return this.orders.slice((this.page - 1) * 8, this.page * 8)
     }
   },
   methods: {
@@ -112,19 +109,17 @@ export default {
       }
     },
     async updateType(type) {
-      this.orders = await this.axios.get('/admin/orders/type/' + type).then(res => res.data).catch(err => err.response.status);
-      this.ordersLength = Math.ceil(this.orders.length / 8);
+      await this.$inertia.visit('/admin/orders?type=' + type)
     },
     async search() {
       if (!this.searchModel.match(/(09[01239][0-9]{8}$)/)) {
         await this.$inertia.visit('/admin/order/' + this.searchModel)
         return
       }
-      this.orders = await this.axios.get('/admin/orders/number/' + this.searchModel).then(res => res.data).catch(err => err.response.status);
-      this.ordersLength = Math.ceil(this.orders.length / 8);
+      await this.$inertia.visit('/admin/orders?number=' + this.searchModel)
     },
-    updatePage(page) {
-      this.page = page
+    async updatePage(page) {
+      await this.$inertia.visit('/admin/orders?' + (this.ordersFilter ? this.ordersFilter + '&' : '') + 'page=' + page)
     },
 
   }

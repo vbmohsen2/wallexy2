@@ -106,8 +106,6 @@ Route.group(() => {
   Route.get('orders', 'AdminsController.orders')
   Route.get('order/:order', 'AdminsController.showOrder')
   Route.put('order/:order', 'AdminsController.updateOrder')
-  Route.get('orders/type/:type', 'AdminsController.orderType')
-  Route.get('orders/number/:number', 'AdminsController.orderNumber')
   Route.get('comments', 'AdminsController.comments')
   Route.put('comment/:comment', 'AdminsController.updateComment')
   Route.put('comment/:comment/answer', 'AdminsController.answerComment')
