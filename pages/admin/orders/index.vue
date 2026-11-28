@@ -12,6 +12,8 @@
       </row>
       <row class="pb-1">
         <space/>
+        <btn @click.native="updateType(6)">در انتظار صدور فاکتور</btn>
+        <btn @click.native="updateType(7)">فاکتور صادر شده</btn>
         <btn @click.native="updateType(0)"> لغو شده</btn>
         <btn @click.native="updateType(3)">در حال پردازش</btn>
         <btn @click.native="updateType(4)">ارسال شده</btn>
@@ -67,7 +69,7 @@
   </sidebar>
 </template>
 <script>
-import {mdiAlertCircle, mdiArrowLeft, mdiArrowRight, mdiCalendar, mdiCheckCircle, mdiCircleSlice5, mdiCloseCircle, mdiPound, mdiSendCircle, mdiMagnify, mdiCash} from "@mdi/js";
+import {mdiAlertCircle, mdiArrowLeft, mdiArrowRight, mdiCalendar, mdiCheckCircle, mdiCircleSlice5, mdiClockOutline, mdiCloseCircle, mdiFileDocumentOutline, mdiPound, mdiSendCircle, mdiMagnify, mdiCash} from "@mdi/js";
 import Sidebar from '@/components/side/admin'
 export default {
   components :{Sidebar},
@@ -85,6 +87,8 @@ export default {
         shape: mdiPound,
         cancel: mdiCloseCircle,
         check: mdiCheckCircle,
+        clock: mdiClockOutline,
+        factor: mdiFileDocumentOutline,
         progress: mdiCircleSlice5,
         alert: mdiAlertCircle,
         send: mdiSendCircle,
@@ -106,6 +110,10 @@ export default {
           return this.icons.send
         case 5:
           return this.icons.check
+        case 6:
+          return this.icons.clock
+        case 7:
+          return this.icons.factor
       }
     },
     async updateType(type) {

@@ -1,5 +1,33 @@
 <template>
   <container class="h-full mt-4">
+    <row v-if="invoiceMode && invoice && invoice.state === 6" class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
+      <icon :name="icons.clock" size="22" class="text-amber-600"/>
+      <div class="pr-2">
+        <p class="mb-1 font-bold">درخواست صدور فاکتور شما ثبت شد</p>
+        <p class="mb-0 text-sm">
+          سفارش {{ getNumber(invoice.id) }} در نوبت بررسی کارشناسان فروش است. صدور فاکتور ممکن است تا چند ساعت کاری
+          (شنبه تا پنجشنبه , ساعت ۹ تا ۱۸) زمان ببرد. به محض صدور فاکتور , لینک آن با پیامک برای شما ارسال خواهد شد.
+          در این مرحله نیازی به پرداخت هیچ مبلغی نیست.
+        </p>
+        <inertia-link :href="'/profile/orders/' + invoice.id" title="جزئیات سفارش">
+          <btn class="bg-neutral-900 text-white rounded-full px-4 py-2 mt-2">جزئیات سفارش</btn>
+        </inertia-link>
+      </div>
+    </row>
+    <row v-else-if="invoiceMode && invoice && invoice.state === 7" class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-4">
+      <icon :name="icons.check" size="22" class="text-emerald-600"/>
+      <div class="pr-2">
+        <p class="mb-1 font-bold">فاکتور سفارش {{ getNumber(invoice.id) }} صادر شد</p>
+        <p class="mb-2 text-sm">
+          فاکتور شما آماده پرداخت است , مهلت پرداخت تا
+          {{ new Date(invoice.invoice_due).toLocaleDateString('fa' , {month : 'long' , day : '2-digit' , hour : '2-digit' , minute : '2-digit'}) }}
+          می باشد. پس از مهلت , سفارش به صورت خودکار لغو خواهد شد.
+        </p>
+        <inertia-link :href="'/profile/factor/' + invoice.id" title="مشاهده فاکتور">
+          <btn class="bg-neutral-900 text-white rounded-full px-4 py-2">مشاهده و پرداخت فاکتور</btn>
+        </inertia-link>
+      </div>
+    </row>
     <row v-if="bags.length === 0 && visible" class="mx-0 justify-center h-full items-center">
       <w>
         <div class="pa-3">
@@ -147,17 +175,23 @@
               <!--  </row>-->
               <div class="my-4 h-0.5 bg-neutral-200"></div>
               <row class="mt-2">
-                <span class="mb-0">مبلغ قابل پرداخت</span>
+                <span class="mb-0">{{ invoiceMode ? 'برآورد مبلغ' : 'مبلغ قابل پرداخت' }}</span>
                 <space/>
                 <span class="mb-0">
                     {{ getPrice(parseInt(totalCalculated)) }}
                     تومان
                   </span>
               </row>
+              <row v-if="invoiceMode" class="mt-2">
+                <span class="mb-0 text-xs text-neutral-500">قیمت نهایی پس از بررسی کارشناس فروش در فاکتور صادر شده اعلام می‌شود</span>
+              </row>
             </w>
           </row>
           <row class="mx-4 pb-4">
-            <btn v-if="authenticated && verified" class="mx-auto border rounded-full border-neutral-900 w-full text-center" @click.native="pay()">
+            <btn v-if="authenticated && verified && invoiceMode" class="mx-auto border rounded-full border-neutral-900 w-full text-center" @click.native="request()">
+              درخواست صدور فاکتور
+            </btn>
+            <btn v-else-if="authenticated && verified" class="mx-auto border rounded-full border-neutral-900 w-full text-center" @click.native="pay()">
               پرداخت
             </btn>
             <inertia-link v-else-if="authenticated && !verified" :headers="{basket: true}" href="/profile/information" title="اطلاعات حساب">
@@ -174,8 +208,8 @@
     </row>
     <xdialog v-model="dialog">
       <div class="flex justify-center align-center p-6 bg-white rounded-xl">
-        <icon :name="icons.bank" class="animate-bounce"/>
-        <span class="pr-2">در حال انتقال به درگاه</span>
+        <icon :name="invoiceMode ? icons.check : icons.bank" class="animate-bounce"/>
+        <span class="pr-2">{{ invoiceMode ? 'در حال ثبت درخواست صدور فاکتور' : 'در حال انتقال به درگاه' }}</span>
       </div>
     </xdialog>
   </container>
@@ -188,8 +222,10 @@ import {
   mdiBankOutline,
   mdiCube,
   mdiBasket,
+  mdiClockOutline,
   mdiArrowUp,
   mdiAccount,
+  mdiCheckCircle,
   mdiArrowDown,
   mdiMapMarker,
   mdiBasketFill,
@@ -200,6 +236,7 @@ import {
   mdiBasketRemoveOutline,
   mdiCheckboxMultipleBlank, mdiCash,
 } from '@mdi/js';
+import {submitToGateway} from '@/js/gateway';
 
 export default {
   data() {
@@ -209,8 +246,10 @@ export default {
       icons: {
         plus: mdiArrowUp,
         bank: mdiBankOutline,
+        clock: mdiClockOutline,
         product: mdiCube,
         basket: mdiBasket,
+        check: mdiCheckCircle,
         map: mdiMapMarker,
         account: mdiAccount,
         minus: mdiArrowDown,
@@ -228,6 +267,12 @@ export default {
   computed: {
     user() {
       return this.$store.state.authentication.user
+    },
+    invoice() {
+      return this.$page.props.invoice
+    },
+    invoiceMode() {
+      return this.$page.props.checkout && this.$page.props.checkout.method === 'invoice'
     },
     verified() {
       return this.$store.state.authentication.user.first_name
@@ -308,13 +353,11 @@ export default {
         return this.getNumber(dimension / 100000) + ' کیلو متر'
       }
     },
-    async pay() {
-      if (this.dialog) return
-      this.dialog = true
+    async precheck() {
       if (parseInt(this.totalCalculated) > 200000000) {
         await this.$store.dispatch('alerts/update', {message: 'حداکثر مبلغ خرید ۲۰۰ میلیون است, برای خرید های با مبالغ بالاتر باید چند سفارش انجام دهید', type: 'warning'})
         this.dialog = false
-        return
+        return false
       }
       let flag = true;
       await this.axios.get('/bags').then(res => {
@@ -325,49 +368,59 @@ export default {
         })
       })
       if (!flag) {
-        this.dialog = true
+        this.dialog = false
         await this.$store.dispatch('alerts/update', {message: 'تغییراتی در سبد خرید اعمال شده است , صفحه دوباره بارگذاری میشود.', type: 'warning'})
         return setTimeout(() => window.location = '/basket', 3000)
       }
-      if (this.authenticated)
-        this.axios.get('/pay')
-            .then(res => {
-              const form = document.createElement("form");
-              const mobile = document.createElement("mobile");
-              const reference = document.createElement("input");
-              form.method = "POST";
-              form.action = "https://bpm.shaparak.ir/pgwchannel/startpay.mellat";
-              reference.value = res.data;
-              reference.name = "RefId";
-              reference.type = 'text'
-              mobile.value = this.user.number;
-              mobile.name = "MobileNo";
-              mobile.type = 'text'
-              form.appendChild(mobile);
-              form.appendChild(reference);
-              document.body.appendChild(form);
-              this.dialog = false
-              form.submit();
-            }).catch(err => {
+      return true
+    },
+    errors(err) {
+      this.dialog = false
+      if (err.response.status === 403)
+        this.$store.dispatch('alerts/update', {message: 'لطفا ثبت نام خود را کامل کنید.', type: 'error'})
+      else if (err.response.status === 422) {
+        this.$store.dispatch('alerts/update', {message: err.response.data, type: 'warning'})
+        setTimeout(() => window.location = '/basket', 3000)
+      } else
+        this.$store.dispatch('alerts/update', {message: 'مشکلی پیش آمده است, ما در حال رفع مشکل هستیم, لطفا صبور باشید .', type: 'error'})
+    },
+    async request() {
+      if (this.dialog) return
+      this.dialog = true
+      if (!this.authenticated) return this.dialog = false
+      if (!await this.precheck()) return
+      this.axios.get('/invoice').then(() => {
+        this.dialog = false
+        this.$store.commit('basket/clear')
+        this.$store.dispatch('alerts/update', {message: 'درخواست صدور فاکتور شما ثبت شد , به محض صدور فاکتور پیامک خواهد شد.', type: 'success'})
+        this.$inertia.visit('/basket', {preserveState: true})
+      }).catch(err => this.errors(err))
+    },
+    async pay() {
+      if (this.dialog) return
+      this.dialog = true
+      if (!this.authenticated) return this.dialog = false
+      if (!await this.precheck()) return
+      this.axios.get('/pay').then(res => {
+        this.dialog = false
+        submitToGateway(res.data, this.user.number)
+      }).catch(err => {
+        if (err.response.status === 429) {
           this.dialog = false
-          if (err.response.status === 403)
-            this.$store.dispatch('alerts/update', {message: 'لطفا ثبت نام خود را کامل کنید.', type: 'error'})
-          else if (err.response.status === 422) {
-            this.$store.dispatch('alerts/update', {message: err.response.data, type: 'warning'})
-            setTimeout(() => window.location = '/basket', 3000)
-          } else if (err.response.status === 429)
-            this.$store.dispatch('alerts/update', {
-              message: 'سفارشات در حال پردازش بسیاری ثبت شده است , لطفا آنها را پرداخت کنید یا منتظر باشید تا لغو شوند.',
-              type: 'warning'
-            })
-          else if (err.response.status === 418)
-            this.$store.dispatch('alerts/update', {
-              message: 'امروز سفارشات زیادی بدلیل عدم پرداخت لغو شده است , تا ۲۴ ساعت آینده امکان خریدن محصولات ممکن نیست.',
-              type: 'warning'
-            })
-          else
-            this.$store.dispatch('alerts/update', {message: 'مشکلی پیش آمده است, ما در حال رفع مشکل هستیم, لطفا صبور باشید .', type: 'error'})
-        })
+          return this.$store.dispatch('alerts/update', {
+            message: 'سفارشات در حال پردازش بسیاری ثبت شده است , لطفا آنها را پرداخت کنید یا منتظر باشید تا لغو شوند.',
+            type: 'warning'
+          })
+        }
+        if (err.response.status === 418) {
+          this.dialog = false
+          return this.$store.dispatch('alerts/update', {
+            message: 'امروز سفارشات زیادی بدلیل عدم پرداخت لغو شده است , تا ۲۴ ساعت آینده امکان خریدن محصولات ممکن نیست.',
+            type: 'warning'
+          })
+        }
+        this.errors(err)
+      })
     },
   },
 }

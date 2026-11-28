@@ -73,6 +73,29 @@
         </w>
       </row>
     </div>
+    <card v-if="order.state === 6" class="mb-4 p-4 bg-amber-50 border border-amber-200">
+      <row class="items-center">
+        <icon :name="icons.clock" size="22" class="text-amber-600"/>
+        <div class="pr-2">
+          <p class="mb-1 font-bold">این سفارش در انتظار صدور فاکتور است</p>
+          <p class="mb-0 text-xs text-neutral-600">
+            قیمت و تخفیف هر ردیف را بررسی و نهایی کنید. با صدور فاکتور , قیمت مدل در سایت هم بروزرسانی می‌شود ,
+            مبلغ فاکتور قفل می‌شود و پیامک صدور فاکتور برای مشتری ارسال خواهد شد.
+          </p>
+        </div>
+      </row>
+    </card>
+    <card v-if="order.state === 7" class="mb-4 p-4 bg-emerald-50 border border-emerald-200">
+      <row class="items-center flex-wrap">
+        <div>
+          <p class="mb-1 font-bold">فاکتور صادر شده است</p>
+          <p class="mb-0 text-sm"
+             v-text="'مبلغ ' + getPrice(order.total) + ' تومان , مهلت پرداخت تا ' + new Date(order.invoice_due).toLocaleDateString('fa' , {month : 'long' , day : '2-digit' , hour : '2-digit' , minute : '2-digit'})"></p>
+        </div>
+        <space/>
+        <btn class="bg-neutral-900 text-white rounded-full px-4 py-2" @click.native="resend">ارسال مجدد پیامک فاکتور</btn>
+      </row>
+    </card>
     <div v-for="bag in order.bags" :key="bag.id" class="bg-neutral-200 shadow-lg mt-4 rounded-xl overflow-hidden">
       <inertia-link :href="'/product/' + bag.pid + '/' + bag.name.toString().replace(/\s/g  , '-')" :title="bag.name">
         <row class="mx-0 pl-7">
@@ -110,7 +133,31 @@
           </w>
         </row>
       </inertia-link>
+      <row v-if="order.state === 6 && factor[bag.id]" class="mx-0 px-4 py-3 border-t border-neutral-200 bg-white">
+        <w sm="5/12" class="pl-2">
+          <label class="text-xs text-neutral-500">قیمت هر عدد (تومان)</label>
+          <input v-model="factor[bag.id].price" class="input mt-1" dir="ltr" placeholder="قیمت">
+        </w>
+        <w sm="3/12" class="pl-2">
+          <label class="text-xs text-neutral-500">تخفیف (درصد)</label>
+          <input v-model="factor[bag.id].percent" class="input mt-1" dir="ltr" placeholder="0">
+        </w>
+        <w sm="4/12">
+          <label class="text-xs text-neutral-500">مبلغ کل این ردیف</label>
+          <p class="mb-0 mt-2 font-bold" v-text="getPrice(Math.round(line(bag))) + ' تومان'"></p>
+        </w>
+      </row>
     </div>
+    <card v-if="order.state === 6" class="mt-4 p-4">
+      <row class="items-center flex-wrap">
+        <div>
+          <span>مبلغ نهایی فاکتور :</span>
+          <span class="pr-1 font-bold text-lg" v-text="getPrice(Math.round(invoice)) + ' تومان'"></span>
+        </div>
+        <space/>
+        <btn class="bg-emerald-600 text-white rounded-full px-5 py-2.5" @click.native="confirm = true">صدور فاکتور و ارسال پیامک</btn>
+      </row>
+    </card>
     <card v-for="bank in order.banks" :key="bank.id" class="mt-4 p-3">
       <row class="mb-0 ">
         <icon :name="icons.bank" inline size="20"></icon>
@@ -162,6 +209,20 @@
         <span class="pr-1 overflow-hidden" v-text="bank.pan"></span>
       </row>
     </card>
+    <xdialog v-model="confirm">
+      <div class="p-6 bg-white rounded-xl" style="max-width: 440px;margin: auto">
+        <p class="mb-2 font-bold" v-text="'صدور فاکتور سفارش ' + getNumber(order.id)"></p>
+        <p class="mb-4 text-sm text-neutral-600">
+          مبلغ {{ getPrice(Math.round(invoice)) }} تومان در فاکتور قفل می‌شود , قیمت مدل‌ها در سایت بروزرسانی خواهد شد و
+          پیامک فاکتور برای مشتری ارسال می‌شود.
+        </p>
+        <row class="mx-0">
+          <btn class="bg-neutral-200 rounded-full px-4 py-2" @click.native="confirm = false">انصراف</btn>
+          <space/>
+          <btn class="bg-emerald-600 text-white rounded-full px-4 py-2" @click.native="issue">صدور فاکتور</btn>
+        </row>
+      </div>
+    </xdialog>
   </sidebar>
   <inertia-head>
     <title>نمایش سفارش</title>
@@ -198,14 +259,20 @@ import {
   mdiServer,
   mdiScriptTextOutline,
   mdiMessageFastOutline,
-  mdiCloseNetwork, mdiCash
+  mdiCloseNetwork, mdiCash, mdiClockOutline, mdiFileDocumentOutline
 } from '@mdi/js';
 import Sidebar from '@/components/side/admin'
 
 export default {
   components: {Sidebar},
   data() {
+    const factor = {}
+    const bags = (this.$page.props.order || {}).bags || []
+    bags.map(bag => factor[bag.id] = {price: bag.price, percent: bag.percent})
     return {
+      confirm: false,
+      loading: false,
+      factor: factor,
       stateMenu: false,
       daysModel: '',
       trackingModel: '',
@@ -245,7 +312,9 @@ export default {
         tracking: mdiEmailSearchOutline,
         menu: mdiChevronDown,
         money: mdiCash,
+        clock: mdiClockOutline,
         final: mdiCashCheck,
+        factor: mdiFileDocumentOutline,
       },
       order: this.$page.props.order
     }
@@ -253,8 +322,57 @@ export default {
   mounted() {
     this.daysModel = this.order.days
     this.trackingModel = this.order.tracking
+    if (this.order.state === 6) this.refresh()
+  },
+  computed: {
+    invoice() {
+      let price = 0
+      this.order.bags.map(bag => price += this.line(bag))
+      return price
+    }
   },
   methods: {
+    refresh() {
+      const factor = {}
+      this.order.bags.map(bag => factor[bag.id] = {price: bag.price, percent: bag.percent})
+      this.factor = factor
+    },
+    unit(bag) {
+      const data = this.factor[bag.id]
+      const price = data ? parseInt(data.price) || 0 : parseInt(bag.price) || 0
+      const percent = data ? parseInt(data.percent) || 0 : parseInt(bag.percent) || 0
+      return price * (1 - percent / 100)
+    },
+    line(bag) {
+      if (bag.width && bag.height && bag.width > 0 && bag.height > 0) return this.unit(bag) * bag.count * (bag.width / 100 * bag.height / 100)
+      return this.unit(bag) * bag.count
+    },
+    async resend() {
+      await this.axios.post('/admin/order/' + this.order.id + '/invoice').then(() => {
+        this.$store.dispatch('alerts/update', {message: 'پیامک فاکتور دوباره برای مشتری ارسال شد .', type: 'success'})
+      }).catch(() => this.$store.dispatch('alerts/update', {message: 'مشکلی پیش آمده است , ما در حال رفع مشکل هستیم , لطفا صبور باشید .', type: 'error'}))
+    },
+    async issue() {
+      if (this.loading) return
+      this.loading = true
+      const bags = this.order.bags.map(bag => {
+        const data = this.factor[bag.id]
+        return {
+          id: bag.id,
+          price: (data.price || '').toString().replace(/[^\d]/g, ''),
+          percent: parseInt(data.percent) || 0
+        }
+      })
+      await this.axios.put('/admin/order/' + this.order.id + '/invoice', {bags}).then(res => {
+        this.order = res.data.order
+        this.confirm = false
+        this.$store.dispatch('alerts/update', {message: 'فاکتور صادر شد و پیامک آن به مشتری ارسال شد .', type: 'success'})
+      }).catch(err => {
+        const message = err.response && typeof err.response.data === 'string' ? err.response.data : 'مشکلی پیش آمده است , ما در حال رفع مشکل هستیم , لطفا صبور باشید .'
+        this.$store.dispatch('alerts/update', {message: message, type: 'error'})
+      })
+      this.loading = false
+    },
     async updateOrder(state) {
       this.order = await this.axios.put('/admin/order/' + this.order.id, {state: state, days: this.daysModel, tracking: this.trackingModel}).then(res => {
         this.$store.dispatch('alerts/update', {message: 'سفارش بروز شد .', type: 'success'})
@@ -282,6 +400,10 @@ export default {
           return this.icons.send
         case 5:
           return this.icons.check
+        case 6:
+          return this.icons.clock
+        case 7:
+          return this.icons.factor
       }
     },
     getDimension(dimension) {

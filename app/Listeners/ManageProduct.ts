@@ -5,6 +5,26 @@ import Shared from "App/Helpers/Shared";
 import Product from "App/Models/Product";
 
 export default class ManageProduct {
+
+  /** اعمال قیمت نهایی یک مدل روی مدل , تاریخچه قیمت , قیمت محصول و ردیف های باز سایر سبدها */
+  public static async applyPrice(product: Product, model: Model, price: string, percent: number) {
+    await model.merge({price, percent}).save()
+    await model.related("prices").create({price});
+    await product.merge({price: model.calculated}).save();
+    const orders = await Order.query().where('state', 1)
+    const ids = orders.map(order => order.id)
+    if (ids.length < 1) return
+    const bags = await Bag.query().whereIn('order_id', ids).where('pid', product.id).where('model', model.name)
+    await Promise.all(bags.map(async bag => {
+      bag.max = model.count
+      bag.change = (parseInt(bag.price) - parseInt(price)).toString()
+      bag.price = price
+      bag.percent = percent
+      bag.count = bag.count > model.count ? model.count : bag.count
+      await bag.save()
+    }))
+  }
+
   public async newProduct(payload) {
     const ids = await Shared.parents(payload.category_id);
     payload.product.related("categories").sync(ids);

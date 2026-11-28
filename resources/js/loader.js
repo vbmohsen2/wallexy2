@@ -12,6 +12,8 @@ export default {
   },
 
   getOrderPrice(order) {
+    // سفارش های فاکتوری : مبلغ قفل شده در فاکتور , سفارش های درگاهی : محاسبه از ردیف ها
+    if (order.method === 2 && order.total) return this.getPrice(parseInt(order.total)) + ' تومان';
     let price = 0;
     order.bags.forEach(bag => {
       let real = bag.price * (1 - bag.percent / 100)
@@ -33,6 +35,10 @@ export default {
         return 'ارسال شده'
       case 5:
         return 'تحویل شده'
+      case 6:
+        return 'در انتظار صدور فاکتور'
+      case 7:
+        return 'فاکتور صادر شد , در انتظار پرداخت'
     }
   }
 }

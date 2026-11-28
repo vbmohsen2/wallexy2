@@ -87,6 +87,24 @@ export default class Validation {
   }
 
 
+  public static invoice() {
+    return schema.create({
+        bags: schema.array().members(schema.object().members({
+          id: schema.number([rules.gt(0)]),
+          price: schema.string({escape: true, trim: true}, [rules.minLength(1)]),
+          percent: schema.number([rules.range(0, 99)]),
+        }))
+      }
+    )
+  }
+
+  public static settings() {
+    return schema.create({
+      method: schema.string({trim: true}, [rules.required()]),
+      hours: schema.number([rules.range(1, 720)]),
+    })
+  }
+
   public static information() {
     return schema.create({
       first_name: schema.string({escape: true, trim: true}, [rules.minLength(2)]),

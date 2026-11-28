@@ -127,4 +127,22 @@ export default class Shared {
     }
     return payload
   }
+
+  /** آدرس کامل سفارش از روی اطلاعات کاربر */
+  public static address(information) {
+    let address = 'استان ' + information.province + ' , ' + 'شهر ' + information.city + ' , ' + information.address + ' , ' + 'پلاک ' + information.plate
+    information.floor ? address += ' , ' + 'واحد ' + information.floor : address += '' + ' , ' + 'کد پستی ' + information.post
+    return address
+  }
+
+  /** مبلغ یک ردیف سبد خرید (قیمت هر عدد , تعداد , ابعاد پوستر) */
+  public static line(bag, calculated: number) {
+    if (bag.width && bag.height && bag.width > 0 && bag.height > 0) return calculated * bag.count * (bag.width / 100 * bag.height / 100)
+    return calculated * bag.count
+  }
+
+  public static digits(value: string) {
+    const numbers = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹']
+    return value.replace(/\d/g, x => numbers[parseInt(x)])
+  }
 }

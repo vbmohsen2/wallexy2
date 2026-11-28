@@ -32,9 +32,9 @@ export default class Transaction {
     }
     return new Promise((resolve, reject) => {
       soap.createClient(this.soapLink, this.options, (error, client) => {
-        if (error) reject(this.error)
+        if (error) return reject(this.error)
         client.bpPayRequest(payload, (err, result, _body) => {
-          if (err) reject(this.error)
+          if (err) return reject(this.error)
           if (result.return.toString().startsWith('0')) return resolve(result.return.split(',')[1])
           const error = {code: parseInt(result.return), message: this.codes[result.return]}
           return reject(error);
@@ -54,9 +54,10 @@ export default class Transaction {
     }
     return new Promise((resolve, reject) => {
       soap.createClient(this.soapLink, this.options, (error, client) => {
-        if (error) reject(this.error)
+        if (error) return reject(this.error)
         client.bpVerifyRequest(payload, (err, result, _body) => {
-          if (err) reject(this.error)
+          if (err) return reject(this.error)
+          if (!result || !result.return) return reject(this.error)
           if (result.return.toString() === '0') return resolve(true)
           const error = {code: parseInt(result.return), message: this.codes[result.return]}
           return reject(error);
@@ -76,9 +77,10 @@ export default class Transaction {
     }
     return new Promise((resolve, reject) => {
       soap.createClient(this.soapLink, this.options, (error, client) => {
-        if (error) reject(this.error)
+        if (error) return reject(this.error)
         client.bpSettleRequest(payload, (err, result, _body) => {
-          if (err) reject(this.error)
+          if (err) return reject(this.error)
+          if (!result || !result.return) return reject(this.error)
           if (result.return.toString() === '0') return resolve(true)
           const error = {code: parseInt(result.return), message: this.codes[result.return]}
           return reject(error);
@@ -98,9 +100,10 @@ export default class Transaction {
     }
     return new Promise((resolve, reject) => {
       soap.createClient(this.soapLink, this.options, (error, client) => {
-        if (error) reject(this.error)
+        if (error) return reject(this.error)
         client.bpInquiryRequest(payload, (err, result, _body) => {
-          if (err) reject(this.error)
+          if (err) return reject(this.error)
+          if (!result || !result.return) return reject(this.error)
           if (result.return.toString() === '0') return resolve(true)
           const error = {code: parseInt(result.return), message: this.codes[result.return]}
           return reject(error);
@@ -120,9 +123,10 @@ export default class Transaction {
     }
     return new Promise((resolve, reject) => {
       soap.createClient(this.soapLink, this.options, (error, client) => {
-        if (error) reject(this.error)
+        if (error) return reject(this.error)
         client.bpReversalRequest(payload, (err, result, _body) => {
-          if (err) reject(this.error)
+          if (err) return reject(this.error)
+          if (!result || !result.return) return reject(this.error)
           if (result.return.toString() === '0') return resolve(true)
           const error = {code: parseInt(result.return), message: this.codes[result.return]}
           return reject(error);

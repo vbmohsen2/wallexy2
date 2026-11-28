@@ -50,6 +50,12 @@
                 <span>درخواست همکاری</span>
               </div>
             </inertia-link>
+            <inertia-link href="/admin/settings">
+              <div :class="{'special-x cursor-pointer': $page.component === 'admin/settings' }" class="flex px-4 py-2.5">
+                <icon :name="icons.settings" class="pl-2 -mt-0.5" size="18"/>
+                <span>تنظیمات خرید</span>
+              </div>
+            </inertia-link>
           </div>
         </xmenu>
       </div>
@@ -91,6 +97,12 @@
               <span>درخواست همکاری</span>
             </div>
           </inertia-link>
+          <inertia-link href="/admin/settings">
+            <div :class="{'special-x cursor-pointer': $page.component === 'admin/settings' }" class="flex px-4 py-2.5">
+              <icon :name="icons.settings" class="pl-2 -mt-0.5" size="18"/>
+              <span>تنظیمات خرید</span>
+            </div>
+          </inertia-link>
         </w>
         <w class="md:w-[calc(100%-140px)] p-4">
           <slot/>
@@ -104,6 +116,7 @@
 import {
   mdiHomeOutline,
   mdiShape,
+  mdiCogOutline,
   mdiCommentTextOutline,
   mdiCubeOutline,
   mdiShoppingOutline, mdiMenuDownOutline,
@@ -119,6 +132,7 @@ export default {
         product: mdiCubeOutline,
         shape: mdiShape,
         basket: mdiShoppingOutline,
+        settings: mdiCogOutline,
         comment: mdiCommentTextOutline,
         partner: mdiAccountGroupOutline,
         menu: mdiMenuDownOutline,
@@ -134,6 +148,7 @@ export default {
       if (value.includes('admin/products')) return 'محصولات';
       if (value.includes('admin/categories')) return 'دسته بندی ها';
       if (value.includes('admin/partners')) return 'درخواست همکاری';
+      if (value.includes('admin/settings')) return 'تنظیمات خرید';
     },
     getIcon(value) {
       if (value.includes('admin/slides')) return this.icons.home;
@@ -142,6 +157,7 @@ export default {
       if (value.includes('admin/comments')) return this.icons.comment;
       if (value.includes('admin/categories')) return this.icons.shape;
       if (value.includes('admin/partners')) return this.icons.partner;
+      if (value.includes('admin/settings')) return this.icons.settings;
     }
   }
 }

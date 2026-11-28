@@ -1,6 +1,11 @@
 <template>
   <slot/>
+  <errors/>
 </template>
 <script>
-export default {}
+import Errors from '@/components/custom/errors'
+
+export default {
+  components: {Errors}
+}
 </script>

@@ -45,9 +45,11 @@ export default class UsersController {
     return inertia.render('profile/orders/show', {order})
   }
 
-  public async showFactor({request, inertia , response}: HttpContextContract) {
+  public async showFactor({request, inertia , response, auth}: HttpContextContract) {
+    const user = await auth.use('web').user!
     const order = await Order.findOrFail(request.param('factor'))
-    if (order.state  < 3) return response.redirect().back()
+    if (order.userId !== user.id) return response.forbidden()
+    if (order.state !== 7 && order.state < 3) return response.redirect().back()
     await order.load('bags')
     await order.load('user' , q => q.preload('information'))
     return inertia.render('profile/orders/factor', {order})

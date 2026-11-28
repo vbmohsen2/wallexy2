@@ -26,6 +26,18 @@ export default class Order extends BaseModel {
   @column()
   public tracking: string
 
+  @column()
+  public method: number
+
+  @column()
+  public total: string
+
+  @column.dateTime({autoCreate: false})
+  public invoiceAt: DateTime
+
+  @column.dateTime({autoCreate: false})
+  public invoiceDue: DateTime | null
+
   @belongsTo(() => User)
   public user: BelongsTo<typeof User>
 
@@ -39,7 +51,7 @@ export default class Order extends BaseModel {
   public paidAt: DateTime
 
   @column.dateTime({autoCreate: true})
-  public cancelAt: DateTime
+  public cancelAt: DateTime | null
 
   @column.dateTime({autoCreate: true})
   public createdAt: DateTime

@@ -9,6 +9,7 @@
 */
 
 import Inertia from '@ioc:EidelLev/Inertia';
+import Setting from "App/Models/Setting";
 
 Inertia.share({
   errors: (ctx) => {
@@ -16,6 +17,9 @@ Inertia.share({
   },
   alert: (ctx) => {
     return ctx.session.flashMessages.get('alert');
+  },
+  checkout: async () => {
+    return await Setting.checkout()
   },
   authenticated: async ({auth}) => {
     return await auth.use('web').check()

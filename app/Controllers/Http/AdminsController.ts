@@ -3,6 +3,7 @@ import User from "App/Models/User";
 import Limit from "App/Models/Limit";
 import Comment from "App/Models/Comment";
 import Order from "App/Models/Order";
+import Setting from "App/Models/Setting";
 import Notification from 'App/Models/Notification';
 import Product from 'App/Models/Product';
 import Category from 'App/Models/Category';
@@ -11,9 +12,23 @@ import Slide from 'App/Models/Slide';
 import Shared from "App/Helpers/Shared";
 import Drive from "@ioc:Adonis/Core/Drive";
 import FileSystem from 'App/Helpers/FileSystem';
+import ManageProduct from 'App/Listeners/ManageProduct';
+import Validation from "App/Helpers/Validation";
+import Message from "App/Helpers/Message";
 import SMS from "App/Helpers/SMS";
 
 export default class AdminsController {
+
+  public async settings({inertia}: HttpContextContract) {
+    return inertia.render('admin/settings', {checkout: await Setting.checkout()})
+  }
+
+  public async updateSettings({request, response}: HttpContextContract) {
+    const payload = await request.validate({schema: Validation.settings(), messages: Message.getMessage()})
+    await Setting.put(Setting.CHECKOUT, payload.method === 'invoice' ? 'invoice' : 'bank')
+    await Setting.put(Setting.HOURS, payload.hours.toString())
+    return response.ok({checkout: await Setting.checkout()})
+  }
 
   public async user({request, response}: HttpContextContract) {
     const user = await User.findOrFail(request.param('number'))
@@ -68,7 +83,7 @@ export default class AdminsController {
     const page = Math.max(parseInt(request.input('page')) || 1, 1)
     const filter = type ? 'type=' + type : number ? 'number=' + number : ''
 
-    const query = Order.query().whereIn('state', type ? [parseInt(type)] : [0, 3, 4, 5])
+    const query = Order.query().whereIn('state', type ? [parseInt(type)] : [0, 3, 4, 5, 6, 7])
     if (number) {
       const user = await User.findBy('number', number)
       query.where('user_id', user ? user.id : 0)
@@ -99,6 +114,48 @@ export default class AdminsController {
       await SMS.send(order.user.number, order.id.toString(), date)
     }
     return response.ok({order})
+  }
+
+  /** صدور فاکتور : بروزرسانی قیمت مدل ها , قفل مبلغ سفارش و ارسال پیامک 62267 */
+  public async issueInvoice({request, response}: HttpContextContract) {
+    const order = await Order.findOrFail(request.param('order'))
+    if (order.state !== 6) return response.unprocessableEntity('این سفارش در انتظار صدور فاکتور نیست')
+    const payload = await request.validate({schema: Validation.invoice(), messages: Message.getMessage()})
+    await order.load('bags')
+    let price = 0
+    for (const bag of order.bags) {
+      const product = await Product.findOrFail(bag.pid)
+      await product.load('models')
+      const model = product.models.find(model => model.name === bag.model)
+      if (!model) return response.unprocessableEntity('محصول ' + bag.name + ' دیگر وجود ندارد , سفارش را لغو کنید')
+      const item = payload.bags.find(data => data.id === bag.id)
+      if (item && (item.price !== model.price || item.percent !== model.percent)) {
+        await ManageProduct.applyPrice(product, model, item.price, item.percent)
+      }
+      await bag.merge({price: model.price, percent: model.percent, max: model.count}).save()
+      price += Shared.line(bag, parseInt(model.calculated))
+    }
+    price = Math.round(price)
+    if (price < 1000) return response.unprocessableEntity('مبلغ فاکتور معتبر نیست')
+    const time = await Setting.time()
+    order.total = price.toString()
+    order.method = 2
+    order.state = 7
+    order.invoiceAt = DateTime.now()
+    order.invoiceDue = DateTime.now().plus({hours: await Setting.hours()})
+    await order.save()
+    await order.load('user')
+    await SMS.factor(order.user.number, time, 'profile/factor/' + order.id)
+    await Notification.create({userId: order.userId, text: 'فاکتور سفارش ' + order.id + ' صادر شد , ' + time + ' برای پرداخت فرصت دارید'})
+    return response.ok({order})
+  }
+
+  public async resendInvoice({request, response}: HttpContextContract) {
+    const order = await Order.findOrFail(request.param('order'))
+    if (order.state !== 7) return response.badRequest()
+    await order.load('user')
+    await SMS.factor(order.user.number, await Setting.time(), 'profile/factor/' + order.id)
+    return response.ok({done: true})
   }
 
   public async categories({inertia}: HttpContextContract) {

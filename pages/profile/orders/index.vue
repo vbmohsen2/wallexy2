@@ -11,8 +11,11 @@
           <div class="flex">
             <icon :name="getStateIcon(order.state)" size="20"/>
             <span class="pr-1 py-2 mt-0.5" v-text="getState(order.state)"></span>
-            <span v-if="order.state === 2" class="block mt-0.5 py-2 pr-2">|</span>
+            <span v-if="order.state === 2 || order.state === 7" class="block mt-0.5 py-2 pr-2">|</span>
             <btn v-if="order.state === 2" class="block text-neutral-500 " @click.native="repay(order.id)">پرداخت سفارش</btn>
+            <inertia-link v-if="order.state === 7" :href="'/profile/factor/' + order.id">
+              <btn class="block text-emerald-600">پرداخت فاکتور</btn>
+            </inertia-link>
           </div>
           <space/>
           <inertia-link :href="'/profile/orders/' + order.id ">
@@ -23,6 +26,12 @@
         </row>
         <row v-if="order.state === 2" class="py-1 mt-0.5 bg-neutral-200 justify-center">
           <span class="py-2" v-text="'در صورت عدم پرداخت تا ' + calculateDate(order.cancel_at) + ' دقیقه دیگر سفارش لغو خواهد شد'"></span>
+        </row>
+        <row v-if="order.state === 6" class="py-1 mt-0.5 bg-amber-50 justify-center">
+          <span class="py-2 text-sm" v-text="'کارشناسان فروش در حال بررسی سفارش هستند , لینک فاکتور با پیامک برای شما ارسال خواهد شد'"></span>
+        </row>
+        <row v-if="order.state === 7 && order.invoice_due" class="py-1 mt-0.5 bg-amber-50 justify-center">
+          <span class="py-2 text-sm" v-text="'مهلت پرداخت فاکتور تا ' + calculateDate(order.invoice_due) + ' دقیقه دیگر'"></span>
         </row>
         <row class="p-3 bg-neutral-100 overflow-x-auto" nowrap>
           <w v-for="bag in order.bags" :key="bag.id" all="16" class="min-w-16 md:min-w-auto ml-3">
@@ -69,6 +78,8 @@ import {
   mdiArrowLeft,
   mdiArrowRight,
   mdiBankOutline,
+  mdiClockOutline,
+  mdiFileDocumentOutline,
   mdiCalendar, mdiCash,
   mdiCheckCircle,
   mdiCircleSlice5,
@@ -77,6 +88,7 @@ import {
   mdiSendCircle
 } from "@mdi/js";
 import Sidebar from "@/components/side/profile";
+import {submitToGateway} from '@/js/gateway';
 
 export default {
   components: {Sidebar},
@@ -87,6 +99,7 @@ export default {
       orders: this.$page.props.orders,
       icons: {
         bank: mdiBankOutline,
+        clock: mdiClockOutline,
         left: mdiArrowLeft,
         right: mdiArrowRight,
         date: mdiCalendar,
@@ -94,6 +107,7 @@ export default {
         money: mdiCash,
         cancel: mdiCloseCircle,
         check: mdiCheckCircle,
+        factor: mdiFileDocumentOutline,
         progress: mdiCircleSlice5,
         alert: mdiAlertCircle,
         send: mdiSendCircle,
@@ -121,6 +135,10 @@ export default {
           return this.icons.send
         case 5:
           return this.icons.check
+        case 6:
+          return this.icons.clock
+        case 7:
+          return this.icons.factor
       }
     },
     updatePage(page) {
@@ -136,18 +154,7 @@ export default {
       if (this.dialog) return
       this.dialog = true
       this.axios.post('/pay', {id: id}).then(res => {
-        const form = document.createElement("form");
-        const mobile = document.createElement("mobile");
-        const reference = document.createElement("input");
-        form.method = "POST";
-        form.action = "https://bpm.shaparak.ir/pgwchannel/startpay.mellat";
-        reference.value = res.data;
-        reference.name = "RefId";
-        reference.type = 'text'
-        form.appendChild(mobile);
-        form.appendChild(reference);
-        document.body.appendChild(form);
-        form.submit();
+        submitToGateway(res.data)
       }).catch(() => {
         this.dialog = false
         this.$store.dispatch('notifications/update', {data: ['مشکلی پیش آمده است, ما در حال رفع مشکل هستیم, لطفا صبور باشید .'], type: 'error'})

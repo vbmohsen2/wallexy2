@@ -5,7 +5,7 @@
         <row class="mb-2.5 relative">
           <icon :name="icons.shape" size="20"/>
           <span class="pr-1 pt-0.5" v-text="'کد سفارش ' + getNumber(order.id)"></span>
-          <inertia-link v-if="order.state > 2" class="absolute top-0 left-0 py-1 px-3 text-white bg-neutral-900 rounded-full" :href="'/profile/factor/' + order.id">نمایش فاکتور</inertia-link>
+          <inertia-link v-if="[3, 4, 5, 7].includes(order.state)" class="absolute top-0 left-0 py-1 px-3 text-white bg-neutral-900 rounded-full" :href="'/profile/factor/' + order.id">نمایش فاکتور</inertia-link>
         </row>
         <row class="mb-2.5">
           <icon :name="icons.money" size="20"/>
@@ -38,6 +38,19 @@
         </row>
       </w>
     </row>
+    <card v-if="order.state === 7" class="mt-4 p-4 bg-amber-50">
+      <row class="items-center">
+        <div>
+          <p class="mb-1 font-bold">فاکتور این سفارش صادر شده است</p>
+          <p v-if="order.invoice_due" class="mb-0 text-sm"
+             v-text="'مهلت پرداخت تا ' + new Date(order.invoice_due).toLocaleDateString('fa' , {month : 'long' , day : '2-digit' , hour : '2-digit' , minute : '2-digit'})"></p>
+        </div>
+        <space/>
+        <inertia-link :href="'/profile/factor/' + order.id" title="مشاهده فاکتور">
+          <btn class="bg-neutral-900 text-white rounded-full px-4 py-2">پرداخت فاکتور</btn>
+        </inertia-link>
+      </row>
+    </card>
     <div v-for="bag in order.bags" :key="bag.id" class="bg-neutral-200 shadow-lg rounded-xl overflow-hidden mt-4">
       <inertia-link :title="bag.name"  :href="'/product/' + bag.pid + '/' + bag.name.toString().replace(/\s/g  , '-')">
         <row class="mx-0 pl-7">
@@ -117,7 +130,7 @@ import {
   mdiArrowLeft,
   mdiArrowRight,
   mdiBank, mdiBasket, mdiBasketFill,
-  mdiCalendar,
+  mdiCalendar, mdiClockOutline, mdiFileDocumentOutline,
   mdiCheckboxMultipleBlank,
   mdiCheckCircle,
   mdiCircleSlice5,
@@ -161,6 +174,8 @@ export default {
         percent: mdiSackPercent,
         size: mdiImageSizeSelectLarge,
         sendMap: mdiCashMarker,
+        clock: mdiClockOutline,
+        factor: mdiFileDocumentOutline,
         delivery: mdiTruckDeliveryOutline,
         tracking: mdiEmailSearchOutline
       },
@@ -189,6 +204,10 @@ export default {
           return this.icons.send
         case 5:
           return this.icons.check
+        case 6:
+          return this.icons.clock
+        case 7:
+          return this.icons.factor
       }
     },
     getDimension(dimension) {
