@@ -40,7 +40,7 @@
         </inertia-link>
       </row>
       <row class="p-3 bg-neutral-100 overflow-x-auto" nowrap>
-        <w v-for="bag in order.bags" :key="bag.id" all="16" class="min-w-16 md:min-w-auto ml-3">
+        <w v-for="bag in order.bags" :key="bag.id" all="16" class="min-w-16 md:min-w-auto ml-3" :class="bag.available === 0 ? 'opacity-30 grayscale' : ''">
           <img :alt="bag.name" :src="bag.photo.replace('normal' , 'small')" class="w-full h-full rounded-lg">
         </w>
       </row>

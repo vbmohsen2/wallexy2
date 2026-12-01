@@ -122,17 +122,43 @@ export default class AdminsController {
     if (order.state !== 6) return response.unprocessableEntity('این سفارش در انتظار صدور فاکتور نیست')
     const payload = await request.validate({schema: Validation.invoice(), messages: Message.getMessage()})
     await order.load('bags')
-    let price = 0
+    // گذر اول : همه ردیف ها بررسی می‌شوند , تا اگر سفارش نامعتبر است هیچ ردیفی در دیتابیس تغییر نکرده باشد
+    const rows: Array<{ bag: any, product: any, model: any, item: any, off: boolean, wanted: number, count: number }> = []
     for (const bag of order.bags) {
       const product = await Product.findOrFail(bag.pid)
       await product.load('models')
       const model = product.models.find(model => model.name === bag.model)
       if (!model) return response.unprocessableEntity('محصول ' + bag.name + ' دیگر وجود ندارد , سفارش را لغو کنید')
       const item = payload.bags.find(data => data.id === bag.id)
+      const off = !!item && item.available === 0
+      // count و max ستون bigint هستند و لوکید آن‌ها را رشته می‌دهد , پس parseInt لازم است
+      const wanted = parseInt(String(bag.count))
+      const count = off ? wanted : (item && item.count ? item.count : wanted)
+      if (!off && count > parseInt(String(model.count))) return response.unprocessableEntity('تعداد موجود ' + bag.name + ' فقط ' + model.count + ' عدد است , برای ناموجود کردن ردیف آن را علامت بزنید')
+      rows.push({bag, product, model, item, off, wanted, count})
+    }
+    if (!rows.some(row => !row.off)) return response.unprocessableEntity('همه ردیف های این سفارش ناموجود است , فاکتوری صادر نمی‌شود')
+    let price = 0
+    for (const row of rows) {
+      const {bag, product, model, item, off, wanted, count} = row
+      // ردیف ناموجود : مبلغی در فاکتور ندارد , قیمت مدل در سایت تغییر نمی‌کند و از فاکتور هم حذف نمی‌شود
+      if (off) {
+        if (bag.available !== 0) await bag.merge({available: 0}).save()
+        continue
+      }
       if (item && (item.price !== model.price || item.percent !== model.percent)) {
         await ManageProduct.applyPrice(product, model, item.price, item.percent)
       }
-      await bag.merge({price: model.price, percent: model.percent, max: model.count}).save()
+      // تعداد درخواستی مشتری , فقط وقتی که ادمین تعداد را کم کرده باشد نگه داشته می‌شود
+      const base = bag.requested ? parseInt(String(bag.requested)) : wanted
+      await bag.merge({
+        price: model.price,
+        percent: model.percent,
+        max: model.count,
+        available: 1,
+        count: count,
+        requested: count === base ? null : base,
+      }).save()
       price += Shared.line(bag, parseInt(model.calculated))
     }
     price = Math.round(price)

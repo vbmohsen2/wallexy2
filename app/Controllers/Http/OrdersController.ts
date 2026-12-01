@@ -66,10 +66,10 @@ export default class OrdersController {
     return {price: Math.round(price), flag}
   }
 
-  /** کسر موجودی مدل ها و همسان کردن ردیف های باز سایر سبدها */
+  /** کسر موجودی مدل ها و همسان کردن ردیف های باز سایر سبدها , ردیف های ناموجود فاکتور کسر نمی‌شوند */
   private async reserve(order: Order) {
     const list = (await Order.query().where('state', 1)).map(item => item.id)
-    await Promise.all(order.bags.map(async bag => {
+    await Promise.all(order.bags.filter(bag => bag.available !== 0).map(async bag => {
       const product = await Product.findOrFail(bag.pid)
       await product.load('models')
       const model = product.models.find(model => model.name === bag.model)
@@ -90,6 +90,8 @@ export default class OrdersController {
   public async pay({response, auth}: HttpContextContract) {
     const user = await auth.use('web').user!
     if (!user.firstName || !user.lastName) return response.forbidden()
+    await user.load('information')
+    if (!user.information) return response.unprocessableEntity('لطفا ثبت نام خود را کامل کنید')
     await user.load('basket', function (q) {
       q.preload('bags')
     })
@@ -98,9 +100,15 @@ export default class OrdersController {
     order.state = 100;
     await order.save()
     const quote = await this.quote(order)
-    if (quote.flag) return response.unprocessableEntity('تغییراتی در سبد خرید اعمال شده است , صفحه دوباره بارگذاری میشود')
+    if (quote.flag) {
+      await order.merge({state: 1}).save()
+      return response.unprocessableEntity('تغییراتی در سبد خرید اعمال شده است , صفحه دوباره بارگذاری میشود')
+    }
     const price = quote.price
-    if (price > 200000000) return response.unprocessableEntity("حداکثر مبلغ خرید ۲۰۰ میلیون است, برای خرید های با مبالغ بالاتر باید چند سفارش انجام دهید")
+    if (price > 200000000) {
+      await order.merge({state: 1}).save()
+      return response.unprocessableEntity("حداکثر مبلغ خرید ۲۰۰ میلیون است, برای خرید های با مبالغ بالاتر باید چند سفارش انجام دهید")
+    }
     const sale = Date.now().toString() + order.id
     await Transaction.pay(price.toString(), sale)
       .then(async reference => {
@@ -133,6 +141,8 @@ export default class OrdersController {
     if (await Setting.method() !== 'invoice') return response.forbidden()
     const user = await auth.use('web').user!
     if (!user.firstName || !user.lastName) return response.forbidden()
+    await user.load('information')
+    if (!user.information) return response.unprocessableEntity('لطفا ثبت نام خود را کامل کنید')
     await user.load('basket', function (q) {
       q.preload('bags')
     })
@@ -141,10 +151,15 @@ export default class OrdersController {
     order.state = 100;
     await order.save()
     const quote = await this.quote(order)
-    if (quote.flag) return response.unprocessableEntity('تغییراتی در سبد خرید اعمال شده است , صفحه دوباره بارگذاری میشود')
-    if (quote.price > 200000000) return response.unprocessableEntity("حداکثر مبلغ خرید ۲۰۰ میلیون است, برای خرید های با مبالغ بالاتر باید چند سفارش انجام دهید")
+    if (quote.flag) {
+      await order.merge({state: 1}).save()
+      return response.unprocessableEntity('تغییراتی در سبد خرید اعمال شده است , صفحه دوباره بارگذاری میشود')
+    }
+    if (quote.price > 200000000) {
+      await order.merge({state: 1}).save()
+      return response.unprocessableEntity("حداکثر مبلغ خرید ۲۰۰ میلیون است, برای خرید های با مبالغ بالاتر باید چند سفارش انجام دهید")
+    }
     await order.load('bags')
-    await user.load('information')
     order.state = 6
     order.method = 2
     order.bank = 0
@@ -199,7 +214,7 @@ export default class OrdersController {
     if (order.userId !== user.id) return response.badRequest()
     // سفارش های فاکتوری فقط از صفحه فاکتور و با مبلغ قفل شده قابل پرداخت هستند
     if (order.state === 6 || order.state === 7) return response.badRequest()
-    await Promise.all(order.bags.map(async bag => {
+    await Promise.all(order.bags.filter(bag => bag.available !== 0).map(async bag => {
       const product = await Product.findOrFail(bag.pid)
       await product.load('models')
       const model = product.models.find(model => model.name === bag.model)!
@@ -269,7 +284,7 @@ export default class OrdersController {
           message: 'تایید تراکنش با موفقیت انجام شد',
         })
         await order.load('bags')
-        order.bags.map(async bag => {
+        order.bags.filter(bag => bag.available !== 0).map(async bag => {
           const product = await Product.findOrFail(bag.pid)
           await product.related('sells').create({})
           await product.load('comments', q => q.where('user_id', user.id))
@@ -332,7 +347,7 @@ export default class OrdersController {
               message: 'تراکنش قبلا تایید شده است'
             })
             await order.load('bags')
-            order.bags.map(async bag => {
+            order.bags.filter(bag => bag.available !== 0).map(async bag => {
               const product = await Product.findOrFail(bag.pid)
               await product.related('sells').create({})
               await product.load('comments', q => q.where('user_id', user.id))

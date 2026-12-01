@@ -50,16 +50,29 @@
       <w all="2/12" class="border-l p-2 border-neutral-800">مبلغ واحد تومان</w>
       <w all="2/12" class="p-2">مبلغ کل تومان</w>
     </row>
-    <row v-for="(product , index) in order.bags" class="w-full border-b border-b-neutral-800">
+    <row v-for="(product , index) in order.bags" class="w-full border-b border-b-neutral-800" :class="off(product) ? 'bg-neutral-100' : ''">
       <w all="1/12" class="border-l p-2 border-neutral-800"><span v-text="getNumber(index + 1)"></span></w>
       <w all="6/12" class="border-l p-2 border-neutral-800">
         <span v-text="product.name"></span>
         <span v-if="product.model !== 'single'" v-text="' / ' + product.model"></span>
         <span v-if="size(product)" v-text="' / ' + size(product)"></span>
+        <span v-if="off(product)" class="font-bold text-rose-600"> / ناموجود</span>
       </w>
-      <w all="1/12" class="border-l p-2 border-neutral-800"><span v-text="getNumber(product.count) + ' ' + product.type"></span></w>
-      <w all="2/12" class="border-l p-2 border-neutral-800"><span v-text="getPrice(Math.round(unit(product)))"></span></w>
-      <w all="2/12" class="p-2"><span v-text="getPrice(Math.round(line(product)))"></span></w>
+      <w all="1/12" class="border-l p-2 border-neutral-800">
+        <span v-text="getNumber(product.count) + ' ' + product.type"></span>
+        <span v-if="trimmed(product)" class="block text-xs" v-text="'از ' + getNumber(product.requested) + ' تعداد سفارش شما'"></span>
+      </w>
+      <w all="2/12" class="border-l p-2 border-neutral-800">
+        <span v-if="off(product)">—</span>
+        <span v-else v-text="getPrice(Math.round(unit(product)))"></span>
+      </w>
+      <w all="2/12" class="p-2">
+        <span v-if="off(product)" class="font-bold text-rose-600">ناموجود</span>
+        <span v-else v-text="getPrice(Math.round(line(product)))"></span>
+      </w>
+    </row>
+    <row v-if="unavailable > 0" class="w-full px-3 pt-2">
+      <w><span class="text-xs text-rose-600" v-text="getNumber(unavailable) + ' ردیف ناموجود , مبلغ آن‌ها در فاکتور نیست'"></span></w>
     </row>
     <row class="w-full p-3">
       <w sm="1/2"><span>مبلغ کل فاکتور</span></w>
@@ -116,6 +129,12 @@ export default {
       if (!bag.width || !bag.height || bag.width < 1 || bag.height < 1) return ''
       return this.getNumber(bag.width / 100) + ' در ' + this.getNumber(bag.height / 100) + ' متر'
     },
+    off(bag) {
+      return parseInt(bag.available) === 0
+    },
+    trimmed(bag) {
+      return !this.off(bag) && bag.requested && parseInt(bag.requested) !== parseInt(bag.count)
+    },
     async pay() {
       if (this.dialog) return
       this.dialog = true
@@ -150,8 +169,11 @@ export default {
     },
     brut() {
       let price = 0
-      this.order.bags.map(bag => price += parseInt(bag.price) * bag.count)
+      this.order.bags.filter(bag => !this.off(bag)).map(bag => price += parseInt(bag.price) * bag.count)
       return Math.round(price)
+    },
+    unavailable() {
+      return this.order.bags.filter(bag => this.off(bag)).length
     },
     percent() {
       return Math.max(this.brut - this.total, 0)
@@ -159,7 +181,7 @@ export default {
     total() {
       if (this.order.total) return parseInt(this.order.total)
       let price = 0
-      this.order.bags.map(bag => price += this.line(bag))
+      this.order.bags.filter(bag => !this.off(bag)).map(bag => price += this.line(bag))
       return Math.round(price)
     }
   }

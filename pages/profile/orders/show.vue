@@ -70,19 +70,23 @@
                   {{ getNumber(bag.model) }}
                   </span>
             </p>
-            <p v-if="bag.percent > 0" class="mb-0 mt-1 ">
+            <p v-if="bag.percent > 0 && !off(bag)" class="mb-0 mt-1 ">
               <icon :name="icons.money" class="transform translate-y-1 text-neutral-500" color="red" inline size="18"></icon>
               <del>
                 {{ getPriceX(bag) }} تومان
               </del>
             </p>
-            <p class="mb-0 mt-1 ">
+            <p v-if="!off(bag)" class="mb-0 mt-1 ">
               <icon :class="{'text-neutral-500' : bag.percent > 0}" :name="icons.money" class="transform translate-y-1" inline size="18"></icon>
               <span class="pr-1">
                   {{ getReal(bag) }} تومان
                   </span>
             </p>
-            <p v-if="bag.percent > 0" class="mb-0 mt-1 ">
+            <p v-else class="mb-0 mt-1 text-rose-600">
+              <icon :name="icons.cancel" class="transform translate-y-1" inline size="18"></icon>
+              <span class="pr-1">ناموجود , مبلغ این ردیف در فاکتور نیست</span>
+            </p>
+            <p v-if="bag.percent > 0 && !off(bag)" class="mb-0 mt-1 ">
               <icon :name="icons.percent" class="transform translate-y-1" inline size="18"></icon>
               <span class="pr-1">
                   {{ getNumber(bag.percent) }} درصد تخفیف
@@ -94,6 +98,7 @@
               <span v-if="bag.width && bag.height && bag.width > 0 && bag.height > 0" class="pr-1" v-text="getDimension(bag.width)"></span>
               <span v-if="bag.width && bag.height && bag.width > 0 && bag.height > 0">در</span>
               <span v-if="bag.width && bag.height && bag.width > 0 && bag.height > 0" v-text="getDimension(bag.height)"></span>
+              <span v-if="trimmed(bag)" class="pr-1 text-xs text-neutral-600" v-text="'( از ' + getNumber(bag.requested) + ' تعداد سفارش شما )'"></span>
             </p>
           </w>
         </row>
@@ -183,9 +188,16 @@ export default {
     }
   },
   methods: {
+    off(bag) {
+      return parseInt(bag.available) === 0
+    },
+    trimmed(bag) {
+      return !this.off(bag) && bag.requested && parseInt(bag.requested) !== parseInt(bag.count)
+    },
     sendingetPrice(order) {
       let price = 0;
       order.bags.forEach(bag => {
+        if (this.off(bag)) return
         let real = bag.price * (1 - bag.percent / 100)
         if (bag.width && bag.height && bag.width > 0 && bag.height > 0) price += bag.count * (real * (bag.width / 100 * bag.height / 100))
         else price += bag.count * real

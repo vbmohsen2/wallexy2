@@ -93,6 +93,8 @@ export default class Validation {
           id: schema.number([rules.gt(0)]),
           price: schema.string({escape: true, trim: true}, [rules.minLength(1)]),
           percent: schema.number([rules.range(0, 99)]),
+          count: schema.number.optional([rules.gt(0)]),
+          available: schema.number.optional([rules.range(0, 1)]),
         }))
       }
     )

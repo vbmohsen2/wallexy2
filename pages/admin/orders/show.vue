@@ -130,21 +130,38 @@
               <span v-if="bag.width && bag.height && bag.width > 0 && bag.height > 0">در</span>
               <span v-if="bag.width && bag.height && bag.width > 0 && bag.height > 0" v-text="getDimension(bag.height)"></span>
             </row>
+            <row v-if="bag.available === 0" class="py-1">
+              <icon :name="icons.error" class="text-rose-600" size="18"></icon>
+              <span class="pr-1 text-rose-600">ناموجود , مبلغ این ردیف در فاکتور نیست</span>
+            </row>
+            <row v-else-if="bag.requested && bag.requested !== bag.count" class="py-1">
+              <icon :name="icons.basketFill" size="18"></icon>
+              <span class="pr-1" v-text="'تعداد فاکتور ' + getNumber(bag.count) + ' از ' + getNumber(bag.requested) + ' تعداد سفارش مشتری'"></span>
+            </row>
           </w>
         </row>
       </inertia-link>
       <row v-if="order.state === 6 && factor[bag.id]" class="mx-0 px-4 py-3 border-t border-neutral-200 bg-white">
-        <w sm="5/12" class="pl-2">
+        <w sm="4/12" class="pl-2">
           <label class="text-xs text-neutral-500">قیمت هر عدد (تومان)</label>
-          <input v-model="factor[bag.id].price" class="input mt-1" dir="ltr" placeholder="قیمت">
+          <input v-model="factor[bag.id].price" :disabled="factor[bag.id].out" class="input mt-1" dir="ltr" placeholder="قیمت">
         </w>
-        <w sm="3/12" class="pl-2">
+        <w sm="2/12" class="pl-2">
           <label class="text-xs text-neutral-500">تخفیف (درصد)</label>
-          <input v-model="factor[bag.id].percent" class="input mt-1" dir="ltr" placeholder="0">
+          <input v-model="factor[bag.id].percent" :disabled="factor[bag.id].out" class="input mt-1" dir="ltr" placeholder="0">
         </w>
-        <w sm="4/12">
-          <label class="text-xs text-neutral-500">مبلغ کل این ردیف</label>
-          <p class="mb-0 mt-2 font-bold" v-text="getPrice(Math.round(line(bag))) + ' تومان'"></p>
+        <w sm="2/12" class="pl-2">
+          <label class="text-xs text-neutral-500">تعداد</label>
+          <input v-model="factor[bag.id].count" :disabled="factor[bag.id].out" class="input mt-1" dir="ltr" placeholder="0">
+        </w>
+        <w sm="4/12" class="pt-4">
+          <p v-if="factor[bag.id].out" class="mb-0 font-bold text-rose-600">ناموجود , در فاکتور نیست</p>
+          <p v-else class="mb-0 font-bold" v-text="getPrice(Math.round(line(bag))) + ' تومان'"></p>
+          <p v-if="!factor[bag.id].out && changed(bag)" class="mb-0 text-xs text-neutral-500"
+             v-text="'تعداد سفارش مشتری : ' + getNumber(bag.requested ? bag.requested : bag.count)"></p>
+        </w>
+        <w all="1/1" class="pt-2">
+          <checkbox v-model="factor[bag.id].out" label="این کالا ناموجود است"/>
         </w>
       </row>
     </div>
@@ -153,6 +170,8 @@
         <div>
           <span>مبلغ نهایی فاکتور :</span>
           <span class="pr-1 font-bold text-lg" v-text="getPrice(Math.round(invoice)) + ' تومان'"></span>
+          <p v-if="unavailable > 0" class="mb-0 mt-1 text-xs text-rose-600"
+             v-text="getNumber(unavailable) + ' ردیف ناموجود است و در مبلغ بالا حساب نشده , در فاکتور هم با برچسب ناموجود می‌آید'"></p>
         </div>
         <space/>
         <btn class="bg-emerald-600 text-white rounded-full px-5 py-2.5" @click.native="confirm = true">صدور فاکتور و ارسال پیامک</btn>
@@ -216,6 +235,9 @@
           مبلغ {{ getPrice(Math.round(invoice)) }} تومان در فاکتور قفل می‌شود , قیمت مدل‌ها در سایت بروزرسانی خواهد شد و
           پیامک فاکتور برای مشتری ارسال می‌شود.
         </p>
+        <p v-if="unavailable > 0" class="mb-4 text-sm text-rose-600">
+          {{ getNumber(unavailable) }} ردیف ناموجود علامت زده شده است , مبلغ آن‌ها در فاکتور نیست ولی ردیفشان در فاکتور چاپی با برچسب ناموجود دیده می‌شود.
+        </p>
         <row class="mx-0">
           <btn class="bg-neutral-200 rounded-full px-4 py-2" @click.native="confirm = false">انصراف</btn>
           <space/>
@@ -268,7 +290,7 @@ export default {
   data() {
     const factor = {}
     const bags = (this.$page.props.order || {}).bags || []
-    bags.map(bag => factor[bag.id] = {price: bag.price, percent: bag.percent})
+    bags.map(bag => factor[bag.id] = {price: bag.price, percent: bag.percent, count: parseInt(String(bag.count)), out: bag.available === 0})
     return {
       confirm: false,
       loading: false,
@@ -329,23 +351,33 @@ export default {
       let price = 0
       this.order.bags.map(bag => price += this.line(bag))
       return price
+    },
+    unavailable() {
+      return this.order.bags.filter(bag => this.factor[bag.id] && this.factor[bag.id].out).length
     }
   },
   methods: {
     refresh() {
       const factor = {}
-      this.order.bags.map(bag => factor[bag.id] = {price: bag.price, percent: bag.percent})
+      this.order.bags.map(bag => factor[bag.id] = {price: bag.price, percent: bag.percent, count: parseInt(String(bag.count)), out: bag.available === 0})
       this.factor = factor
+    },
+    changed(bag) {
+      const data = this.factor[bag.id]
+      return !!data && parseInt(data.count) !== parseInt(String(bag.requested || bag.count))
     },
     unit(bag) {
       const data = this.factor[bag.id]
+      if (data && data.out) return 0
       const price = data ? parseInt(data.price) || 0 : parseInt(bag.price) || 0
       const percent = data ? parseInt(data.percent) || 0 : parseInt(bag.percent) || 0
       return price * (1 - percent / 100)
     },
     line(bag) {
-      if (bag.width && bag.height && bag.width > 0 && bag.height > 0) return this.unit(bag) * bag.count * (bag.width / 100 * bag.height / 100)
-      return this.unit(bag) * bag.count
+      const data = this.factor[bag.id]
+      const count = data ? parseInt(data.count) || 0 : parseInt(String(bag.count))
+      if (bag.width && bag.height && bag.width > 0 && bag.height > 0) return this.unit(bag) * count * (bag.width / 100 * bag.height / 100)
+      return this.unit(bag) * count
     },
     async resend() {
       await this.axios.post('/admin/order/' + this.order.id + '/invoice').then(() => {
@@ -360,7 +392,9 @@ export default {
         return {
           id: bag.id,
           price: (data.price || '').toString().replace(/[^\d]/g, ''),
-          percent: parseInt(data.percent) || 0
+          percent: parseInt(data.percent) || 0,
+          count: parseInt(data.count) || parseInt(String(bag.count)) || 1,
+          available: data.out ? 0 : 1
         }
       })
       await this.axios.put('/admin/order/' + this.order.id + '/invoice', {bags}).then(res => {

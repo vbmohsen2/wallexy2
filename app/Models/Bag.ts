@@ -38,6 +38,14 @@ export default class Bag extends BaseModel {
   @column()
   public percent: number
 
+  /** ۱ = موجود , ۰ = ناموجود (تصمیم کارشناس هنگام صدور فاکتور) */
+  @column()
+  public available: number
+
+  /** تعدادی که مشتری انتخاب کرده بود , وقتی کارشناس تعداد را کم کرده است */
+  @column()
+  public requested: number | null
+
   @column()
   public width: number
 
