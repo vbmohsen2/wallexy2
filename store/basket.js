@@ -4,16 +4,16 @@ export const mutations = {
       let target = state.bags.find(bag => bag.pid === payload.product.id && (bag.model === payload.model.name || bag.model === 'single'));
       if (payload.type === "پوستر") {
         if (payload.width === target.width && payload.height === target.height) {
-          target.count += payload.count;
+          target.count += Number(payload.count);
           return;
         }
       } else {
-        target.count += payload.count;
+        target.count += Number(payload.count);
         return;
       }
     }
     let bag = {
-      count: payload.count,
+      count: Number(payload.count),
       pid: payload.product.id,
       price: payload.model.price,
       name: payload.product.name,
@@ -32,16 +32,19 @@ export const mutations = {
     state.bags.splice(index, 1)
   },
   increase(state, index) {
-    if (state.bags[index].count < state.bags[index].max) state.bags[index].count++;
+    if (parseInt(state.bags[index].count) < parseInt(state.bags[index].max)) state.bags[index].count++;
   },
   decrease(state, index) {
-    if (state.bags[index].count < 2) return;
+    if (parseInt(state.bags[index].count) < 2) return;
     state.bags[index].count--;
   },
   update(state, bags) {
     if (state.bags.length > 0) state.bags.map(cookie => bags.find(server => server.pid === cookie.pid) ? bags.find(server => server.pid === cookie.pid) : bags.push(cookie))
     state.bags = bags;
     state.bags.map(bag => {
+      // server side sends count , max and percent as strings , coerce them so the store stays numeric
+      bag.count = parseInt(bag.count) || 0;
+      bag.max = parseInt(bag.max) || 0;
       bag.calculated = (bag.price - (bag.price * (bag.percent / 100))).toString()
       return bag;
     });
@@ -61,20 +64,19 @@ export const state = {
 
 export const getters = {
   bagsCount(state) {
-    if (state.bags.length > 0) return state.bags.reduce((a, b) => ({count: a.count + b.count})).count;
-    return 0;
+    return state.bags.reduce((total, bag) => total + (parseInt(bag.count) || 0), 0);
   },
   totalCalculated(state) {
     let money = 0;
     state.bags.map(bag => {
-      bag.width && bag.height && parseInt(bag.width) > 1 && parseInt(bag.height) > 1 ? money += bag.count * (bag.calculated * (bag.width / 100 * bag.height / 100)) : money += bag.count * bag.calculated
+      bag.width && bag.height && parseInt(bag.width) > 1 && parseInt(bag.height) > 1 ? money += (parseInt(bag.count) || 0) * (bag.calculated * (bag.width / 100 * bag.height / 100)) : money += (parseInt(bag.count) || 0) * bag.calculated
     })
     return money.toFixed();
   },
   totalPrice(state) {
     let money = 0;
     state.bags.map(bag => {
-      bag.width && bag.height && parseInt(bag.width) > 1 && parseInt(bag.height) > 1 ? money += bag.count * (bag.price * (bag.width / 100 * bag.height / 100)) : money += bag.count * bag.price
+      bag.width && bag.height && parseInt(bag.width) > 1 && parseInt(bag.height) > 1 ? money += (parseInt(bag.count) || 0) * (bag.price * (bag.width / 100 * bag.height / 100)) : money += (parseInt(bag.count) || 0) * bag.price
     })
     return money.toFixed();
   }

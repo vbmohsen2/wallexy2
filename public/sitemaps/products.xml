@@ -13392,13 +13392,6 @@
     </image:image>
   </url>
   <url>
-    <loc>https://wallexy.ir/product/2299/%DA%A9%D8%A7%D8%BA%D8%B0%D8%AF%DB%8C%D9%88%D8%A7%D8%B1%DB%8C-%D9%87%D8%A7%D9%86%D8%A7-Hana</loc>
-    <image:image>
-      <image:loc>https://static.wallexy.ir/products/2025/July/md-cmd4ppy6w04jtdscy0pc0fnwv.jpg</image:loc>
-      <image:caption>کاغذدیواری هانا Hana</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://wallexy.ir/product/854/%DA%A9%D8%A7%D8%BA%D8%B0%D8%AF%DB%8C%D9%88%D8%A7%D8%B1%DB%8C-%DA%A9%D9%88%DA%A9-COOK-%DA%A9%D8%AF-33148</loc>
     <image:image>
       <image:loc>https://static.wallexy.ir/products/2025/January/md-cm6g94t4t03qadcnu1ah3gg3s.jpg</image:loc>
@@ -16297,17 +16290,17 @@
     </image:image>
   </url>
   <url>
-    <loc>https://wallexy.ir/product/2300/%DA%A9%D8%A7%D8%BA%D8%B0%D8%AF%DB%8C%D9%88%D8%A7%D8%B1%DB%8C-%D9%85%D9%88%D9%88%D9%86-Moon</loc>
-    <image:image>
-      <image:loc>https://static.wallexy.ir/products/2025/July/md-cmd4qdepo04k8dscy7uha0we7.jpg</image:loc>
-      <image:caption>کاغذدیواری موون Moon</image:caption>
-    </image:image>
-  </url>
-  <url>
     <loc>https://wallexy.ir/product/2297/%DA%A9%D8%A7%D8%BA%D8%B0%D8%AF%DB%8C%D9%88%D8%A7%D8%B1%DB%8C-%D8%B1%D9%86%D8%B3%D8%A7%D9%86%D8%B3--Renaissance</loc>
     <image:image>
       <image:loc>https://static.wallexy.ir/products/2025/July/md-cmd4b57bv049zdscyf2rl73ao.jpg</image:loc>
       <image:caption>کاغذدیواری رنسانس  Renaissance</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://wallexy.ir/product/2300/%DA%A9%D8%A7%D8%BA%D8%B0%D8%AF%DB%8C%D9%88%D8%A7%D8%B1%DB%8C-%D9%85%D9%88%D9%88%D9%86-Moon</loc>
+    <image:image>
+      <image:loc>https://static.wallexy.ir/products/2025/July/md-cmd4qdepo04k8dscy7uha0we7.jpg</image:loc>
+      <image:caption>کاغذدیواری موون Moon</image:caption>
     </image:image>
   </url>
   <url>
@@ -23140,6 +23133,13 @@
     <image:image>
       <image:loc>https://static.wallexy.ir/products/2025/January/md-cm6c60v5x0209dcnu3lhvhfh2.jpg</image:loc>
       <image:caption>کاغذدیواری گل GOOL کد 99121</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://wallexy.ir/product/2299/%DA%A9%D8%A7%D8%BA%D8%B0%D8%AF%DB%8C%D9%88%D8%A7%D8%B1%DB%8C-%D9%87%D8%A7%D9%86%D8%A7-Hana</loc>
+    <image:image>
+      <image:loc>https://static.wallexy.ir/products/2025/July/md-cmd4ppy6w04jtdscy0pc0fnwv.jpg</image:loc>
+      <image:caption>کاغذدیواری هانا Hana</image:caption>
     </image:image>
   </url>
 </urlset>
