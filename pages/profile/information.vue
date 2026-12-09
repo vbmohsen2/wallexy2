@@ -1,65 +1,111 @@
 <template>
   <sidebar>
-    <row>
-      <w class="px-2 mb-4" lg="1/3" md="1/2">
-        <xinput v-model="first_name" :prepend-icon="icons.first_name" name="نام "/>
-      </w>
-      <w class="px-2 mb-4" lg="1/3" md="1/2">
-        <xinput v-model="last_name" :prepend-icon="icons.last_name" name="نام خانوادگی"/>
-      </w>
-      <w class="px-2 mb-4" lg="1/3" md="1/2">
-        <xinput v-model="number" :prepend-icon="icons.phone" name="شماره" type="number"/>
-      </w>
-      <w class="px-2 mb-4 " lg="1/3" md="1/2">
-        <xmenu v-model="provinceMenu" full keep>
-          <template #active="{active}">
-            <div class="w-full">
-              <span class="pb-1 block">شهر</span>
-              <div class="h-[46px] special rounded-sm w-full mt-2 relative cursor-pointer border border-neutral-200" @click="active">
-                <icon :name="icons.city" class="absolute top-2.5 text-neutral-600 right-1.5" size="20"/>
-                <span class="py-3 pb-3.5 block pr-10" v-text="selectedProvince.name + ' - ' + city"></span>
-                <icon :class="{'rotate-180' : provinceMenu}" :name="icons.up" class="absolute top-3 left-1.5 transform transition" size="20"/>
-              </div>
-            </div>
-          </template>
-          <card class="transform shadow-x -translate-y-1">
-            <row class="w-full">
-              <w>
-                <row class="border-b border-neutral-200">
-                  <w all="1/2" class="px-3 bg-neutral-100 py-2.5 border-l border-neutral-200"><span>استان</span></w>
-                  <w all="1/2" class="px-3 bg-neutral-100 py-2.5"><span>شهر</span></w>
-                </row>
-              </w>
-              <w all="1/2" class="max-scroll scrollbar border-l border-neutral-200">
-                <row v-for="(province, index) in provinces" :key="index" :class="{'bg-neutral-300' : province.name === selectedProvince.name}"
-                     @click.native="selectProvince(province)">
-                  <span class="py-2.5 px-3 cursor-pointer w-full block" v-text="province.name"></span>
-                </row>
-              </w>
-              <w all="1/2" class="max-scroll scrollbar">
-                <row v-for="targetCity in selectedProvince.cities" :key="targetCity" :class="{'bg-neutral-300' : targetCity === city}" class=""
-                     @click.native="selectCity(targetCity)">
-                  <span class="py-2.5 px-3 cursor-pointer w-full block" v-text="targetCity"></span>
-                </row>
-              </w>
-            </row>
-          </card>
-        </xmenu>
-      </w>
-      <w class="px-2 mb-4" lg="2/3">
-        <xinput v-model="address" :prepend-icon="icons.map" name="آدرس"/>
-      </w>
-      <w class="px-2 mb-4" lg="3/12" md="1/2">
-        <xinput v-model="post" :prepend-icon="icons.box" name="کد پستی" type="number"/>
-      </w>
-      <w class="px-2 mb-4" lg="3/12" md="2/4">
-        <xinput v-model="plate" :prepend-icon="icons.shape" name="پلاک" type="number"/>
-      </w>
-      <w class="px-2 mb-4" lg="3/12" md="2/4">
-        <xinput v-model="floor" :prepend-icon="icons.shape" name="واحد" type="number"/>
-      </w>
-    </row>
-    <btn class=" border-neutral-500 border rounded-full mt-3 mx-2" @click.native="update">بروز کردن مشخصات</btn>
+    <div class="space-y-4">
+
+      <div class="flex items-start gap-2 px-1">
+        <icon :name="icons.info" class="text-[#a58a5c] mt-0.5 shrink-0" size="18"/>
+        <p class="text-sm text-neutral-600 leading-6">این اطلاعات برای تکمیل حساب و ارسال سفارش‌های شما استفاده می‌شود.</p>
+      </div>
+
+      <section class="bg-white rounded-xl border border-[#e9dfcb] overflow-hidden">
+        <header class="flex items-center gap-2.5 px-5 py-3.5 bg-[#f8f5ee] border-b border-[#e9dfcb]">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#a58a5c] ring-1 ring-[#e9dfcb]">
+            <icon :name="icons.user" size="18"/>
+          </span>
+          <div>
+            <h2 class="text-md font-extrabold text-[#153a2e]">اطلاعات فردی</h2>
+            <p class="text-xs text-neutral-500">نام و شماره همراه</p>
+          </div>
+        </header>
+        <div class="p-5">
+          <row class="-mx-2">
+            <w class="px-2 mb-4" lg="1/3" md="1/2">
+              <xinput v-model="first_name" :prepend-icon="icons.first_name" name="نام"/>
+            </w>
+            <w class="px-2 mb-4" lg="1/3" md="1/2">
+              <xinput v-model="last_name" :prepend-icon="icons.last_name" name="نام خانوادگی"/>
+            </w>
+            <w class="px-2 mb-4" lg="1/3" md="1/2">
+              <xinput v-model="number" :prepend-icon="icons.phone" name="شماره همراه" type="tel"/>
+            </w>
+          </row>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-xl border border-[#e9dfcb] overflow-hidden">
+        <header class="flex items-center gap-2.5 px-5 py-3.5 bg-[#f8f5ee] border-b border-[#e9dfcb]">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#a58a5c] ring-1 ring-[#e9dfcb]">
+            <icon :name="icons.map" size="18"/>
+          </span>
+          <div>
+            <h2 class="text-md font-extrabold text-[#153a2e]">آدرس ارسال</h2>
+            <p class="text-xs text-neutral-500">محل تحویل سفارش</p>
+          </div>
+        </header>
+        <div class="p-5">
+          <row class="-mx-2">
+            <w class="px-2 mb-4" lg="1/3" md="1/2">
+              <xmenu v-model="provinceMenu" full keep>
+                <template #active="{active}">
+                  <div class="w-full">
+                    <span class="pb-1 block text-sm font-semibold text-neutral-700">استان و شهر</span>
+                    <div class="h-[46px] special rounded-sm w-full mt-2 relative cursor-pointer border border-neutral-200 transition-colors hover:border-[#d9c39a]" @click="active">
+                      <icon :name="icons.city" class="absolute top-2.5 text-neutral-600 right-1.5" size="20"/>
+                      <span class="py-3 pb-3.5 block pr-10" v-text="selectedProvince.name + ' - ' + city"></span>
+                      <icon :class="{'rotate-180' : provinceMenu}" :name="icons.up" class="absolute top-3 left-1.5 transform transition" size="20"/>
+                    </div>
+                  </div>
+                </template>
+                <card class="transform shadow-x -translate-y-1">
+                  <row class="w-full">
+                    <w>
+                      <row class="border-b border-neutral-200">
+                        <w all="1/2" class="px-3 bg-neutral-100 py-2.5 border-l border-neutral-200"><span>استان</span></w>
+                        <w all="1/2" class="px-3 bg-neutral-100 py-2.5"><span>شهر</span></w>
+                      </row>
+                    </w>
+                    <w all="1/2" class="max-scroll scrollbar border-l border-neutral-200">
+                      <row v-for="(province, index) in provinces" :key="index" :class="{'bg-neutral-300' : province.name === selectedProvince.name}"
+                           @click.native="selectProvince(province)">
+                        <span class="py-2.5 px-3 cursor-pointer w-full block" v-text="province.name"></span>
+                      </row>
+                    </w>
+                    <w all="1/2" class="max-scroll scrollbar">
+                      <row v-for="targetCity in selectedProvince.cities" :key="targetCity" :class="{'bg-neutral-300' : targetCity === city}"
+                           @click.native="selectCity(targetCity)">
+                        <span class="py-2.5 px-3 cursor-pointer w-full block" v-text="targetCity"></span>
+                      </row>
+                    </w>
+                  </row>
+                </card>
+              </xmenu>
+            </w>
+            <w class="px-2 mb-4" lg="2/3">
+              <xinput v-model="address" :prepend-icon="icons.map" name="آدرس"/>
+            </w>
+            <w class="px-2 mb-4" lg="1/3" md="1/2">
+              <xinput v-model="post" :prepend-icon="icons.box" name="کد پستی" type="number"/>
+            </w>
+            <w class="px-2 mb-4" lg="1/3" md="1/2">
+              <xinput v-model="plate" :prepend-icon="icons.shape" name="پلاک" type="number"/>
+            </w>
+            <w class="px-2 mb-4" lg="1/3" md="1/2">
+              <xinput v-model="floor" :prepend-icon="icons.shape" name="واحد" type="number"/>
+            </w>
+          </row>
+        </div>
+      </section>
+
+      <div class="flex flex-col xs:flex-row items-center justify-between gap-3 px-1 pt-1">
+        <span class="text-xs text-neutral-400">پس از ذخیره، تغییرات روی حساب شما اعمال می‌شود.</span>
+        <button type="button" @click="update"
+                class="w-full xs:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-[#153a2e] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#1d4d3b] active:scale-[.98]">
+          <icon :name="icons.save" size="18"/>
+          <span>ذخیره تغییرات</span>
+        </button>
+      </div>
+
+    </div>
     <xdialog v-model="numberDialog">
       <w class="bg-white shadow-x max-w-screen-xs ">
         <row class=" pl-1 pr-3 shadow-x">
@@ -110,7 +156,8 @@ import {
   mdiCreditCard,
   mdiClose,
   mdiMailbox,
-  mdiAlertCircle, mdiChevronDown, mdiCity
+  mdiAlertCircle, mdiChevronDown, mdiCity,
+  mdiAccountCircleOutline, mdiContentSave, mdiInformationOutline
 } from "@mdi/js"
 import Sidebar from "@/components/side/profile";
 
@@ -157,6 +204,9 @@ export default {
         box: mdiMailbox,
         alert: mdiAlertCircle,
         up: mdiChevronDown,
+        user: mdiAccountCircleOutline,
+        save: mdiContentSave,
+        info: mdiInformationOutline,
       }
     }
   },
