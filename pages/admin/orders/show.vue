@@ -183,9 +183,9 @@
         <span class="pr-1" v-text="'درخواست ' + bank.type"></span>
       </row>
       <row class="mb-0 pt-2">
-        <icon :class="bank.status === 0 ? 'text-rose-600' : 'text-green-600'" :name="icons.server" inline size="20"></icon>
+        <icon :class="Number(bank.status) === 0 ? 'text-rose-600' : 'text-green-600'" :name="icons.server" inline size="20"></icon>
         <span class="pr-1">وضعیت درخواست</span>
-        <span class="pr-1" v-text="bank.status === 0 ? ' ناموفق ' : ' موفق '"></span>
+        <span class="pr-1" v-text="Number(bank.status) === 0 ? ' ناموفق ' : ' موفق '"></span>
       </row>
       <row class="mb-0 pt-2">
         <icon :class="bank.response === 0 ? 'text-green-600' : 'text-rose-600'" :name="icons.response" inline size="20"></icon>

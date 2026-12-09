@@ -106,8 +106,8 @@
     </div>
     <card class="mt-4 p-3" v-for="bank in order.banks" :key="bank.id">
       <p class="mb-0">
-        <icon :class="bank.status === 1 ? 'text-green-600' : 'text-rose-600'" :name="bank.status === 1 ? icons.cardCheck : icons.cardFailed" class="transform translate-y-1" inline size="18"></icon>
-        <span class="pr-1" v-text="bank.status === 1 ? 'پرداخت موفق' : 'پرداخت ناموفق'"></span>
+        <icon :class="Number(bank.status) === 1 ? 'text-green-600' : 'text-rose-600'" :name="Number(bank.status) === 1 ? icons.cardCheck : icons.cardFailed" class="transform translate-y-1" inline size="18"></icon>
+        <span class="pr-1" v-text="Number(bank.status) === 1 ? 'پرداخت موفق' : 'پرداخت ناموفق'"></span>
       </p>
       <p class="mb-0 pt-1">
         <icon :name="icons.money" class="transform translate-y-1" inline size="18"></icon>
@@ -117,7 +117,7 @@
         <icon :name="icons.date" class="transform translate-y-1" inline size="18"></icon>
         <span class="pr-1" v-text="new Date(bank.created_at).toLocaleDateString('fa' , {year :'numeric' , month : '2-digit' , day : '2-digit' , hour:'2-digit' , minute : '2-digit'})"></span>
       </p>
-      <p v-if="bank.status === 1 && bank.reference" class="mb-0 pt-1">
+      <p v-if="Number(bank.status) === 1 && bank.reference" class="mb-0 pt-1">
         <icon :name="icons.bank" class="transform translate-y-1" inline size="18"></icon>
         <span class="pr-1">کد ارجاع</span>
         <span class="pr-1" v-text="getNumber(bank.reference)"></span>
