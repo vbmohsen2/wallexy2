@@ -80,6 +80,17 @@ export default class OrdersController {
     }))
   }
 
+  /** ثبت موفقیت فقط برای همان تلاش پرداختی که تایید شده (آخرین ردیف عادیِ در انتظار) */
+  private async markNormalPaid(orderId: number) {
+    const bank = await Bank.query()
+      .where('order_id', orderId)
+      .where('mode', 'normal')
+      .where('status', '0')
+      .orderBy('created_at', 'desc')
+      .first()
+    if (bank) await bank.merge({status: 1}).save()
+  }
+
   /** بازگرداندن سفارش فاکتوری به حالت انتظار پرداخت در صورت ناموفق بودن تراکنش */
   private async restorePendingInvoice(order: Order) {
     if (order.method === 2 && order.state === 2) {
@@ -302,7 +313,7 @@ export default class OrdersController {
         })
         await this.notify(order, user)
         await order.merge({state: 3, bank: 2, paidAt: DateTime.now()}).save()
-        await Bank.query().where('order_id', order.id).where('mode', 'normal').orderBy('created_at', 'desc').update({status: 1})
+        await this.markNormalPaid(order.id)
         return await Transaction.settle(decrypt['SaleOrderId'], decrypt['SaleReferenceId'])
           .then(async () => {
             await order.merge({bank: 3}).save()
@@ -365,7 +376,7 @@ export default class OrdersController {
             })
             await this.notify(order, user)
             await order.merge({state: 3, bank: 2, paidAt: DateTime.now()}).save()
-            await Bank.query().where('order_id', order.id).where('mode', 'normal').orderBy('created_at', 'desc').update({status: 1})
+            await this.markNormalPaid(order.id)
             return await Transaction.settle(decrypt['SaleOrderId'], decrypt['SaleReferenceId'])
               .then(async () => {
                 await order.merge({bank: 3}).save()

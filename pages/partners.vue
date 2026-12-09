@@ -267,30 +267,30 @@
         <form ref="form" class="max-w-3xl mx-auto space-y-4 pt-2" @submit.prevent="submit">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-neutral-700 mb-1">نام و نام خانوادگی *</label>
-              <input v-model="form.fullName" type="text" required placeholder="مثال: رضا کریمی" class="w-full bg-white border border-neutral-200 rounded-lg px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition">
+              <label for="partnerFullName" class="block text-xs font-semibold text-neutral-700 mb-1">نام و نام خانوادگی *</label>
+              <input id="partnerFullName" v-model="form.fullName" name="fullName" type="text" required autocomplete="name" placeholder="مثال: رضا کریمی" class="w-full bg-white border border-neutral-200 rounded-lg px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-neutral-700 mb-1">شماره تماس همراه *</label>
-              <input v-model="form.phoneNumber" type="tel" required placeholder="09123456789" dir="ltr" class="w-full text-right bg-white border border-neutral-200 rounded-lg px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-neutral-700 mb-1">نام فروشگاه یا کسب‌وکار *</label>
-              <input v-model="form.storeName" type="text" required placeholder="مثال: دکوراسیون مدرن" class="w-full bg-white border border-neutral-200 rounded-lg px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-neutral-700 mb-1">شهر محل فعالیت *</label>
-              <input v-model="form.cityName" type="text" required placeholder="مثال: تهران" class="w-full bg-white border border-neutral-200 rounded-lg px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition">
+              <label for="partnerPhoneNumber" class="block text-xs font-semibold text-neutral-700 mb-1">شماره تماس همراه *</label>
+              <input id="partnerPhoneNumber" v-model="form.phoneNumber" name="phoneNumber" type="tel" required autocomplete="tel" placeholder="09123456789" dir="ltr" class="w-full text-right bg-white border border-neutral-200 rounded-lg px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition">
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-neutral-700 mb-1">نوع فعالیت *</label>
-              <select v-model="form.activityType" required class="w-full bg-white border border-neutral-200 rounded-lg px-4 py-2.5 text-sm text-neutral-900 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition">
+              <label for="partnerStoreName" class="block text-xs font-semibold text-neutral-700 mb-1">نام فروشگاه یا کسب‌وکار *</label>
+              <input id="partnerStoreName" v-model="form.storeName" name="storeName" type="text" required autocomplete="organization" placeholder="مثال: دکوراسیون مدرن" class="w-full bg-white border border-neutral-200 rounded-lg px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition">
+            </div>
+            <div>
+              <label for="partnerCityName" class="block text-xs font-semibold text-neutral-700 mb-1">شهر محل فعالیت *</label>
+              <input id="partnerCityName" v-model="form.cityName" name="cityName" type="text" required autocomplete="address-level2" placeholder="مثال: تهران" class="w-full bg-white border border-neutral-200 rounded-lg px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="partnerActivityType" class="block text-xs font-semibold text-neutral-700 mb-1">نوع فعالیت *</label>
+              <select id="partnerActivityType" v-model="form.activityType" name="activityType" required class="w-full bg-white border border-neutral-200 rounded-lg px-4 py-2.5 text-sm text-neutral-900 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition">
                 <option value="">انتخاب کنید...</option>
                 <option value="فروشگاه کاغذدیواری">فروشگاه کاغذدیواری</option>
                 <option value="فروشگاه دکوراسیون داخلی">فروشگاه دکوراسیون داخلی</option>
@@ -300,8 +300,8 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-neutral-700 mb-1">سطح همکاری پیشنهادی</label>
-              <select v-model="form.tierSelection" class="w-full bg-white border border-neutral-200 rounded-lg px-4 py-2.5 text-sm text-neutral-900 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition">
+              <label for="partnerTierSelection" class="block text-xs font-semibold text-neutral-700 mb-1">سطح همکاری پیشنهادی</label>
+              <select id="partnerTierSelection" v-model="form.tierSelection" name="tierSelection" class="w-full bg-white border border-neutral-200 rounded-lg px-4 py-2.5 text-sm text-neutral-900 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition">
                 <option value="پایه">همکار پایه (ودیعه ۱ میلیون تومان)</option>
                 <option value="فعال">همکار فعال (بدون ودیعه - نیازمند احراز)</option>
                 <option value="ویژه">همکار ویژه (تخفیف و شرایط اختصاصی)</option>
@@ -311,13 +311,13 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             <div>
-              <label class="block text-xs font-semibold text-neutral-700 mb-1">کارت ویزیت / مدرک شناسایی</label>
-              <input ref="cardInput" type="file" accept="image/*" class="w-full bg-neutral-50 border border-neutral-200 rounded-lg p-1.5 text-xs text-neutral-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer">
+              <label for="partnerCardFile" class="block text-xs font-semibold text-neutral-700 mb-1">کارت ویزیت / مدرک شناسایی</label>
+              <input id="partnerCardFile" ref="cardInput" name="cardFile" type="file" accept="image/*" class="w-full bg-neutral-50 border border-neutral-200 rounded-lg p-1.5 text-xs text-neutral-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer">
               <span class="block text-[10px] text-neutral-400 mt-1">فرمت jpg، png یا webp — حداکثر ۵ مگابایت</span>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-neutral-700 mb-1">تصویر فروشگاه / محل فعالیت</label>
-              <input ref="storeInput" type="file" accept="image/*" class="w-full bg-neutral-50 border border-neutral-200 rounded-lg p-1.5 text-xs text-neutral-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer">
+              <label for="partnerStoreFile" class="block text-xs font-semibold text-neutral-700 mb-1">تصویر فروشگاه / محل فعالیت</label>
+              <input id="partnerStoreFile" ref="storeInput" name="storeFile" type="file" accept="image/*" class="w-full bg-neutral-50 border border-neutral-200 rounded-lg p-1.5 text-xs text-neutral-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white cursor-pointer">
               <span class="block text-[10px] text-neutral-400 mt-1">فرمت jpg، png یا webp — حداکثر ۵ مگابایت</span>
             </div>
           </div>
@@ -348,19 +348,19 @@
             <icon :name="icons.info" size="14"/>
             <span class="pt-0.5">پاسخ به ابهامات شما</span>
           </div>
-          <h3 class="text-lg sm:text-xl font-extrabold text-neutral-900">سوالات متداول همکاران</h3>
+          <h2 class="text-lg sm:text-xl font-extrabold text-neutral-900">سوالات متداول همکاران</h2>
         </div>
 
         <div class="space-y-2 max-w-3xl mx-auto">
           <div v-for="(faq, index) in faqs" :key="index" class="border border-neutral-200 rounded-lg overflow-hidden bg-white">
-            <button type="button" class="w-full p-4 text-right flex items-center justify-between gap-4 font-bold text-sm text-neutral-900 hover:text-emerald-700 transition-colors focus:outline-none" @click="toggleFaq(index)">
+            <button type="button" class="w-full p-4 text-right flex items-center justify-between gap-4 font-bold text-sm text-neutral-900 hover:text-emerald-700 transition-colors focus:outline-none" :aria-expanded="openFaq === index ? 'true' : 'false'" :aria-controls="'partner-faq-answer-' + index" @click="toggleFaq(index)">
               <span class="flex items-start gap-2.5">
                 <span class="shrink-0 w-6 h-6 mt-0.5 rounded-full bg-neutral-100 text-neutral-500 text-xs font-bold flex items-center justify-center">{{ index + 1 }}</span>
                 <span>{{ faq.question }}</span>
               </span>
               <icon :name="icons.chevron" :class="{'rotate-180 text-emerald-600': openFaq === index}" class="shrink-0 text-neutral-400 transition-transform duration-300" size="20"/>
             </button>
-            <div v-show="openFaq === index" class="px-4 pb-4 pr-8 text-sm text-neutral-600 leading-7 border-t border-neutral-200 pt-3">
+            <div v-show="openFaq === index" :id="'partner-faq-answer-' + index" class="px-4 pb-4 pr-8 text-sm text-neutral-600 leading-7 border-t border-neutral-200 pt-3">
               {{ faq.answer }}
             </div>
           </div>
@@ -406,6 +406,117 @@
       </div>
     </div>
   </container>
+
+  <inertia-head>
+    <title>همکاری تجاری و دریافت آلبوم کاغذدیواری</title>
+    <meta content="شرایط همکاری تجاری با والکسی برای فروشگاه‌های کاغذدیواری و دکوراسیون داخلی؛ سه سطح همکاری، ودیعه و نحوه بازگشت آن، مدارک لازم و فرم ثبت درخواست دریافت آلبوم." name="description"/>
+    <link href="https://wallexy.ir/partners" rel="canonical"/>
+    <link href="https://wallexy.ir/partners" hreflang="fa-IR" rel="alternate"/>
+    <link href="https://wallexy.ir/partners" hreflang="x-default" rel="alternate"/>
+    <meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
+    <meta content="والکسی" name="author"/>
+    <meta content="والکسی" name="publisher"/>
+    <meta content="همکاری با والکسی, همکاران تجاری کاغذ دیواری, دریافت آلبوم کاغذ دیواری, شرایط همکاری فروشگاه کاغذ دیواری, ودیعه آلبوم کاغذ دیواری, همکاری دکوراسیون داخلی" name="keywords"/>
+
+    <meta content="fa_IR" property="og:locale"/>
+    <meta content="website" property="og:type"/>
+    <meta content="والکسی" property="og:site_name"/>
+    <meta content="همکاری تجاری با والکسی | دریافت آلبوم کاغذدیواری" property="og:title"/>
+    <meta content="شرایط همکاری تجاری با والکسی برای فروشگاه‌های کاغذدیواری و دکوراسیون داخلی؛ سه سطح همکاری، ودیعه و نحوه بازگشت آن، مدارک لازم و فرم ثبت درخواست دریافت آلبوم." property="og:description"/>
+    <meta content="https://wallexy.ir/partners" property="og:url"/>
+    <meta content="https://wallexy.ir/icons/icon_512x512.177439.png" property="og:image"/>
+    <meta content="https://wallexy.ir/icons/icon_512x512.177439.png" property="og:image:secure_url"/>
+    <meta content="512" property="og:image:width"/>
+    <meta content="512" property="og:image:height"/>
+    <meta content="image/png" property="og:image:type"/>
+    <meta content="لوگوی فروشگاه اینترنتی والکسی" property="og:image:alt"/>
+
+    <meta content="summary_large_image" name="twitter:card"/>
+    <meta content="@wallexy_info" name="twitter:site"/>
+    <meta content="@wallexy_info" name="twitter:creator"/>
+    <meta content="همکاری تجاری با والکسی | دریافت آلبوم کاغذدیواری" name="twitter:title"/>
+    <meta content="شرایط همکاری تجاری با والکسی برای فروشگاه‌های کاغذدیواری و دکوراسیون داخلی؛ سه سطح همکاری، ودیعه و نحوه بازگشت آن، مدارک لازم و فرم ثبت درخواست دریافت آلبوم." name="twitter:description"/>
+    <meta content="https://wallexy.ir/icons/icon_512x512.177439.png" name="twitter:image"/>
+    <meta content="لوگوی فروشگاه اینترنتی والکسی" name="twitter:image:alt"/>
+
+    <component is="script" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://wallexy.ir/partners#webpage",
+            "url": "https://wallexy.ir/partners",
+            "name": "همکاری تجاری با والکسی | دریافت آلبوم کاغذدیواری",
+            "description": "شرایط همکاری تجاری با والکسی برای فروشگاه‌های کاغذدیواری و دکوراسیون داخلی؛ سه سطح همکاری، ودیعه و نحوه بازگشت آن، مدارک لازم و فرم ثبت درخواست دریافت آلبوم.",
+            "inLanguage": "fa-IR",
+            "dateModified": "2026-12-09",
+            "isPartOf": {"@id": "https://wallexy.ir/#website"},
+            "about": {"@id": "https://wallexy.ir/#organization"},
+            "mainEntity": {"@id": "https://wallexy.ir/partners#faq"},
+            "breadcrumb": {"@id": "https://wallexy.ir/partners#breadcrumb"},
+            "primaryImageOfPage": {
+              "@type": "ImageObject",
+              "url": "https://wallexy.ir/icons/icon_512x512.177439.png",
+              "width": 512,
+              "height": 512
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://wallexy.ir/partners#breadcrumb",
+            "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "خانه", "item": "https://wallexy.ir/"},
+              {"@type": "ListItem", "position": 2, "name": "همکاری تجاری", "item": "https://wallexy.ir/partners"}
+            ]
+          },
+          {
+            "@type": "Service",
+            "@id": "https://wallexy.ir/partners#service",
+            "name": "همکاری تجاری و توزیع آلبوم کاغذدیواری والکسی",
+            "serviceType": "همکاری تجاری و توزیع آلبوم کاغذدیواری",
+            "description": "ارائه آلبوم‌های کاغذدیواری والکسی به فروشگاه‌ها، نصابان و فعالان دکوراسیون داخلی در سه سطح همکار پایه، فعال و ویژه.",
+            "provider": {"@id": "https://wallexy.ir/#organization"},
+            "areaServed": {"@type": "Country", "name": "ایران"},
+            "audience": {
+              "@type": "BusinessAudience",
+              "name": "فروشگاه‌ها و فعالان کاغذدیواری و دکوراسیون داخلی"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://wallexy.ir/partners#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "چه کسانی می‌توانند درخواست همکاری با والکسی ثبت کنند؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "فروشگاه‌های کاغذدیواری، فروشگاه‌های دکوراسیون داخلی، نصابان حرفه‌ای و فعالان معتبر بازار کاغذدیواری."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "شرایط ودیعه همکار پایه و نحوه بازگشت آن چگونه است؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "در همکار پایه آلبوم با ودیعه ۱ میلیون تومان تقدیم می‌شود. با فروش بیش از ۱۵۰ رول از همان آلبوم، ودیعه بازگردانده می‌شود."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "آیا دریافت آلبوم برای همکار فعال بدون ودیعه است؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "بله، در سطح همکار فعال آلبوم بدون ودیعه ارائه می‌گردد مشروط به احراز شرایط و ضوابط مربوطه."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </component>
+  </inertia-head>
 </template>
 
 <script>

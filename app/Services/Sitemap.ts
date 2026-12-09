@@ -21,7 +21,8 @@ export default class Sitemap {
           {loc: 'https://wallexy.ir/'},
           {loc: 'https://wallexy.ir/blog'},
           {loc: 'https://wallexy.ir/contact', lastmod: today},
-          {loc: 'https://wallexy.ir/before-buy', lastmod: today}
+          {loc: 'https://wallexy.ir/before-buy', lastmod: today},
+          {loc: 'https://wallexy.ir/partners', lastmod: today}
         ]
       }
     }
