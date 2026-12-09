@@ -121,7 +121,7 @@
   </container>
 
   <inertia-head>
-    <title>سؤالات متداول والکسی | Wallexy</title>
+    <title>سؤالات متداول والکسی</title>
     <meta content="پاسخ سؤالات متداول والکسی درباره ثبت سفارش، نحوه پرداخت، استعلام موجودی و قیمت، مشخصات و رنگ، نحوه ارسال، بارنامه، شرایط مرجوعی و تضمین اصالت کالا." name="description"/>
     <link href="https://wallexy.ir/faq" rel="canonical"/>
     <link href="https://wallexy.ir/faq" hreflang="fa-IR" rel="alternate"/>

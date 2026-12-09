@@ -22,7 +22,12 @@ export default class Sitemap {
           {loc: 'https://wallexy.ir/blog'},
           {loc: 'https://wallexy.ir/contact', lastmod: today},
           {loc: 'https://wallexy.ir/before-buy', lastmod: today},
-          {loc: 'https://wallexy.ir/partners', lastmod: today}
+          {loc: 'https://wallexy.ir/partners', lastmod: today},
+          {loc: 'https://wallexy.ir/faq', lastmod: today},
+          {loc: 'https://wallexy.ir/measure', lastmod: today},
+          {loc: 'https://wallexy.ir/shipping-return', lastmod: today},
+          {loc: 'https://wallexy.ir/privacy', lastmod: today},
+          {loc: 'https://wallexy.ir/terms', lastmod: today}
         ]
       }
     }

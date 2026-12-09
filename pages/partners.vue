@@ -199,22 +199,22 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-neutral-50 p-4 rounded-lg border border-neutral-200 space-y-2">
             <span class="text-emerald-600 font-black text-sm">مرحله ۱</span>
-            <h4 class="text-sm font-bold text-neutral-900">تکمیل فرم درخواست</h4>
+            <h3 class="text-sm font-bold text-neutral-900">تکمیل فرم درخواست</h3>
             <p class="text-xs text-neutral-500 leading-6">اطلاعات فردی و نام کسب‌وکار خود را ثبت کنید.</p>
           </div>
           <div class="bg-neutral-50 p-4 rounded-lg border border-neutral-200 space-y-2">
             <span class="text-emerald-600 font-black text-sm">مرحله ۲</span>
-            <h4 class="text-sm font-bold text-neutral-900">بارگذاری مدارک</h4>
+            <h3 class="text-sm font-bold text-neutral-900">بارگذاری مدارک</h3>
             <p class="text-xs text-neutral-500 leading-6">تصویر کارت ویزیت و فروشگاه را آپلود نمایید.</p>
           </div>
           <div class="bg-neutral-50 p-4 rounded-lg border border-neutral-200 space-y-2">
             <span class="text-emerald-600 font-black text-sm">مرحله ۳</span>
-            <h4 class="text-sm font-bold text-neutral-900">بررسی و ارزیابی</h4>
+            <h3 class="text-sm font-bold text-neutral-900">بررسی و ارزیابی</h3>
             <p class="text-xs text-neutral-500 leading-6">مدارک توسط کارشناسان والکسی بررسی می‌شود.</p>
           </div>
           <div class="bg-neutral-50 p-4 rounded-lg border border-neutral-200 space-y-2">
             <span class="text-emerald-600 font-black text-sm">مرحله ۴</span>
-            <h4 class="text-sm font-bold text-neutral-900">تأیید و ارسال آلبوم</h4>
+            <h3 class="text-sm font-bold text-neutral-900">تأیید و ارسال آلبوم</h3>
             <p class="text-xs text-neutral-500 leading-6">هماهنگی ارسال آلبوم و شروع همکاری تجاری.</p>
           </div>
         </div>
@@ -236,7 +236,7 @@
               <icon :name="icons.card" size="22"/>
             </div>
             <div class="space-y-1">
-              <h4 class="text-sm font-bold text-neutral-900">کارت ویزیت یا مدرک کسب‌وکار</h4>
+              <h3 class="text-sm font-bold text-neutral-900">کارت ویزیت یا مدرک کسب‌وکار</h3>
               <p class="text-xs text-neutral-500 leading-6">تصویر واضح کارت ویزیت یا مدرک شناسایی مجموعه تجاری.</p>
             </div>
           </div>
@@ -246,7 +246,7 @@
               <icon :name="icons.store" size="22"/>
             </div>
             <div class="space-y-1">
-              <h4 class="text-sm font-bold text-neutral-900">تصویر فروشگاه یا محل فعالیت</h4>
+              <h3 class="text-sm font-bold text-neutral-900">تصویر فروشگاه یا محل فعالیت</h3>
               <p class="text-xs text-neutral-500 leading-6">تصویر نمای داخلی یا بیرونی فروشگاه و دفتر دکوراسیون.</p>
             </div>
           </div>
