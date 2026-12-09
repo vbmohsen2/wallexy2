@@ -149,7 +149,6 @@ export default class Message {
     number: "شماره همراه",
     filters: "فیلترها",
     card: "شماره کارت بانکی",
-    irid: "کد ملی",
     plate: "پلاک",
     address: "آدرس",
     state: "استان",

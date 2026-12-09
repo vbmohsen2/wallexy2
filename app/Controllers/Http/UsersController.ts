@@ -76,7 +76,13 @@ export default class UsersController {
     let data = JSON.parse(JSON.stringify(payload))
     delete data.first_name
     delete data.last_name
-    await user.related("information").updateOrCreate({}, data);
+    const information = await user.related("information").query().first()
+    if (information) {
+      await information.merge(data).save()
+    } else {
+      // irid column is NOT NULL in the DB but is no longer collected from users.
+      await user.related("information").create({...data, irid: ''})
+    }
 
     if (user.number !== number.number) {
       await user.load("token");

@@ -50,9 +50,6 @@
         <xinput v-model="address" :prepend-icon="icons.map" name="آدرس"/>
       </w>
       <w class="px-2 mb-4" lg="3/12" md="1/2">
-        <xinput v-model="irid" :prepend-icon="icons.irid" name="کد ملی" type="number"/>
-      </w>
-      <w class="px-2 mb-4" lg="3/12" md="1/2">
         <xinput v-model="post" :prepend-icon="icons.box" name="کد پستی" type="number"/>
       </w>
       <w class="px-2 mb-4" lg="3/12" md="2/4">
@@ -112,7 +109,7 @@ import {
   mdiMapMarker,
   mdiCreditCard,
   mdiClose,
-  mdiMailbox, mdiNumeric,
+  mdiMailbox,
   mdiAlertCircle, mdiChevronDown, mdiCity
 } from "@mdi/js"
 import Sidebar from "@/components/side/profile";
@@ -141,7 +138,6 @@ export default {
       city: '',
       address: '',
       post: '',
-      irid: '',
       plate: 0,
       floor: '',
       card: '',
@@ -156,7 +152,6 @@ export default {
         phone: mdiCellphone,
         map: mdiMapMarker,
         city: mdiCity,
-        irid: mdiNumeric,
         card: mdiCreditCard,
         close: mdiClose,
         box: mdiMailbox,
@@ -230,7 +225,6 @@ export default {
       this.last_name = this.user.last_name
       this.number = this.user.number
       if (!this.user.information) return
-      this.irid = this.user.information.irid
       this.address = this.user.information.address
       this.post = this.user.information.post
       this.plate = this.user.information.plate

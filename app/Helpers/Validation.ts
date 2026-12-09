@@ -114,7 +114,6 @@ export default class Validation {
       province: schema.string({escape: true, trim: true}, [rules.minLength(2)]),
       city: schema.string({escape: true, trim: true}, [rules.minLength(2)]),
       address: schema.string({escape: true, trim: true}, [rules.minLength(10)]),
-      irid: schema.string({escape: true, trim: true}, [rules.digits(10)]),
       plate: schema.number([rules.gt(0)]),
       post: schema.string({escape: true, trim: true}, [rules.digits(10)]),
       floor: schema.number.optional([rules.gt(0)]),
