@@ -80,16 +80,45 @@ export default class AdminsController {
     const perPage = 8
     const type = request.input('type')
     const number = request.input('number')
+    const sort = ['newest', 'oldest', 'expensive', 'cheap'].includes(request.input('sort')) ? request.input('sort') : 'newest'
     const page = Math.max(parseInt(request.input('page')) || 1, 1)
-    const filter = type ? 'type=' + type : number ? 'number=' + number : ''
 
     const query = Order.query().whereIn('state', type ? [parseInt(type)] : [0, 3, 4, 5, 6, 7])
     if (number) {
       const user = await User.findBy('number', number)
       query.where('user_id', user ? user.id : 0)
     }
-    const result = await query.preload('bags').orderBy('created_at', 'desc').paginate(page, perPage)
-    return inertia.render('admin/orders/index', {orders: [...result], ordersPage: result.currentPage, ordersPages: result.lastPage, ordersFilter: filter})
+    if (sort === 'oldest') {
+      query.orderBy('created_at', 'asc')
+    } else if (sort === 'expensive' || sort === 'cheap') {
+      // قیمت مؤثر سفارش، دقیقاً مطابق getOrderPrice در resources/js/loader.js:
+      // سفارش فاکتوری (method = 2) = مبلغ قفل‌شده در total , سفارش درگاهی = جمع ردیف‌های bags
+      const priceExpr = `CASE
+        WHEN orders.method = 2 AND NULLIF(orders.total, '') IS NOT NULL THEN NULLIF(orders.total, '')::numeric
+        ELSE COALESCE((
+          SELECT SUM(
+            CASE
+              WHEN bags.width > 0 AND bags.height > 0
+                THEN bags.count * (NULLIF(bags.price, '')::numeric * (1 - bags.percent / 100.0) * (bags.width / 100.0 * bags.height / 100.0))
+              ELSE bags.count * (NULLIF(bags.price, '')::numeric * (1 - bags.percent / 100.0))
+            END
+          )
+          FROM bags WHERE bags.order_id = orders.id
+        ), 0)
+      END`
+      query.orderByRaw(priceExpr + (sort === 'expensive' ? ' DESC' : ' ASC'))
+    } else {
+      query.orderBy('created_at', 'desc')
+    }
+    const result = await query.preload('bags').paginate(page, perPage)
+    return inertia.render('admin/orders/index', {
+      orders: [...result],
+      ordersPage: result.currentPage,
+      ordersPages: result.lastPage,
+      ordersType: type ? String(type) : '',
+      ordersNumber: number ? String(number) : '',
+      ordersSort: sort,
+    })
   }
 
   public async showOrder({request, inertia}: HttpContextContract) {

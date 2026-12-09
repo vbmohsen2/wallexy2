@@ -1,6 +1,6 @@
 <template>
   <sidebar>
-    <card class="p-1 mb-4">
+    <div class="bg-neutral-200 rounded-xl p-1 mb-4">
       <row class="p-3">
         <label class="relative w-full">
           <input v-model="searchModel" class="w-full h-11 border rounded-sm border-neutral-500 bg-neutral-200 focus:outline-none px-3" placeholder="جستجوی سفارش"
@@ -10,16 +10,35 @@
           </btn>
         </label>
       </row>
-      <row class="pb-1">
-        <space/>
-        <btn @click.native="updateType(6)">در انتظار صدور فاکتور</btn>
-        <btn @click.native="updateType(7)">فاکتور صادر شده</btn>
-        <btn @click.native="updateType(0)"> لغو شده</btn>
-        <btn @click.native="updateType(3)">در حال پردازش</btn>
-        <btn @click.native="updateType(4)">ارسال شده</btn>
-        <btn @click.native="updateType(5)">تحویل شده</btn>
-      </row>
-    </card>
+
+      <div class="flex flex-wrap items-center gap-2 px-3 pb-3">
+        <span class="text-sm text-neutral-500 ml-1">وضعیت:</span>
+        <button v-for="filter in filters" :key="filter.value" type="button"
+                class="px-3 py-1.5 rounded-lg text-sm font-medium transition active:scale-95"
+                :class="type === filter.value ? 'bg-neutral-800 text-white shadow' : 'bg-neutral-200 text-neutral-600 hover:bg-neutral-300'"
+                v-text="filter.label"
+                @click="updateType(filter.value)"/>
+        <div class="flex-1"/>
+        <div class="relative">
+          <button type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-neutral-100 border border-neutral-300 hover:bg-neutral-200 transition active:scale-95"
+                  @click="sortOpen = !sortOpen">
+            <icon :name="icons.sort" size="18" class="text-neutral-500"/>
+            <span v-text="currentSortLabel"/>
+            <icon :name="icons.chevron" size="16" class="text-neutral-500 transition-transform" :class="sortOpen ? 'rotate-180' : ''"/>
+          </button>
+          <div v-if="sortOpen" v-click-outside="closeSort"
+               class="absolute left-0 z-30 mt-1 w-44 rounded-xl border border-neutral-200 bg-white shadow-xl overflow-hidden">
+            <button v-for="option in sorts" :key="option.value" type="button"
+                    class="flex items-center justify-between w-full px-3 py-2.5 text-sm text-right transition hover:bg-neutral-100"
+                    :class="sort === option.value ? 'text-neutral-900 font-semibold bg-neutral-50' : 'text-neutral-600'"
+                    @click="updateSort(option.value)">
+              <span v-text="option.label"/>
+              <icon v-if="sort === option.value" :name="icons.check" size="16" class="text-emerald-600"/>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
     <card v-if="orders.length < 1" class="pa-3">
       <div class="mb-0 py-6 body-2 text-center flex justify-center">
         <icon :name="icons.alert" class="mx-1" size="18"/>
@@ -69,7 +88,24 @@
   </sidebar>
 </template>
 <script>
-import {mdiAlertCircle, mdiArrowLeft, mdiArrowRight, mdiCalendar, mdiCheckCircle, mdiCircleSlice5, mdiClockOutline, mdiCloseCircle, mdiFileDocumentOutline, mdiPound, mdiSendCircle, mdiMagnify, mdiCash} from "@mdi/js";
+import {
+  mdiAlertCircle,
+  mdiArrowLeft,
+  mdiArrowRight,
+  mdiCalendar,
+  mdiCheck,
+  mdiCheckCircle,
+  mdiChevronDown,
+  mdiCircleSlice5,
+  mdiClockOutline,
+  mdiCloseCircle,
+  mdiFileDocumentOutline,
+  mdiPound,
+  mdiSendCircle,
+  mdiMagnify,
+  mdiCash,
+  mdiSort,
+} from "@mdi/js";
 import Sidebar from '@/components/side/admin'
 export default {
   components :{Sidebar},
@@ -79,14 +115,33 @@ export default {
       orders: this.$page.props.orders,
       page: this.$page.props.ordersPage,
       pages: this.$page.props.ordersPages,
-      ordersFilter: this.$page.props.ordersFilter,
+      type: this.$page.props.ordersType || '',
+      number: this.$page.props.ordersNumber || '',
+      sort: this.$page.props.ordersSort || 'newest',
+      sortOpen: false,
+      filters: [
+        {value: '', label: 'همه سفارشات'},
+        {value: '6', label: 'در انتظار صدور فاکتور'},
+        {value: '7', label: 'فاکتور صادر شده'},
+        {value: '0', label: 'لغو شده'},
+        {value: '3', label: 'در حال پردازش'},
+        {value: '4', label: 'ارسال شده'},
+        {value: '5', label: 'تحویل شده'},
+      ],
+      sorts: [
+        {value: 'newest', label: 'جدیدترین'},
+        {value: 'oldest', label: 'قدیمی‌ترین'},
+        {value: 'expensive', label: 'گران‌ترین'},
+        {value: 'cheap', label: 'ارزان‌ترین'},
+      ],
       icons: {
         left: mdiArrowLeft,
         right: mdiArrowRight,
         date: mdiCalendar,
         shape: mdiPound,
         cancel: mdiCloseCircle,
-        check: mdiCheckCircle,
+        check: mdiCheck,
+        checkCircle: mdiCheckCircle,
         clock: mdiClockOutline,
         factor: mdiFileDocumentOutline,
         progress: mdiCircleSlice5,
@@ -94,7 +149,15 @@ export default {
         send: mdiSendCircle,
         search: mdiMagnify,
         money : mdiCash,
+        sort: mdiSort,
+        chevron: mdiChevronDown,
       },
+    }
+  },
+  computed: {
+    currentSortLabel() {
+      const option = this.sorts.find(s => s.value === this.sort)
+      return option ? option.label : 'جدیدترین'
     }
   },
   methods: {
@@ -109,25 +172,42 @@ export default {
         case 4:
           return this.icons.send
         case 5:
-          return this.icons.check
+          return this.icons.checkCircle
         case 6:
           return this.icons.clock
         case 7:
           return this.icons.factor
       }
     },
+    buildUrl(overrides = {}) {
+      const params = {type: this.type, number: this.number, sort: this.sort, page: 1, ...overrides}
+      const query = new URLSearchParams()
+      if (params.type) query.set('type', params.type)
+      if (params.number) query.set('number', params.number)
+      if (params.sort && params.sort !== 'newest') query.set('sort', params.sort)
+      if (params.page && params.page > 1) query.set('page', String(params.page))
+      const string = query.toString()
+      return '/admin/orders' + (string ? '?' + string : '')
+    },
     async updateType(type) {
-      await this.$inertia.visit('/admin/orders?type=' + type)
+      await this.$inertia.visit(this.buildUrl({type}))
+    },
+    closeSort() {
+      this.sortOpen = false
+    },
+    async updateSort(sort) {
+      this.sortOpen = false
+      await this.$inertia.visit(this.buildUrl({sort}))
     },
     async search() {
       if (!this.searchModel.match(/(09[01239][0-9]{8}$)/)) {
         await this.$inertia.visit('/admin/order/' + this.searchModel)
         return
       }
-      await this.$inertia.visit('/admin/orders?number=' + this.searchModel)
+      await this.$inertia.visit(this.buildUrl({number: this.searchModel, type: ''}))
     },
     async updatePage(page) {
-      await this.$inertia.visit('/admin/orders?' + (this.ordersFilter ? this.ordersFilter + '&' : '') + 'page=' + page)
+      await this.$inertia.visit(this.buildUrl({page}))
     },
 
   }
