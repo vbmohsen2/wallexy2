@@ -49,7 +49,9 @@ export default class UsersController {
     const user = await auth.use('web').user!
     const order = await Order.findOrFail(request.param('factor'))
     if (order.userId !== user.id) return response.forbidden()
-    if (order.state !== 7 && order.state < 3) return response.redirect().back()
+    // فاکتور در انتظار پرداخت (state=7) و فاکتوری که پرداختش ناموفق مانده (state=2) قابل مشاهده است
+    const pendingInvoice = order.state === 7 || (order.state === 2 && order.method === 2)
+    if (!pendingInvoice && order.state < 3) return response.redirect().back()
     await order.load('bags')
     await order.load('user' , q => q.preload('information'))
     return inertia.render('profile/orders/factor', {order})

@@ -51,6 +51,19 @@
         </inertia-link>
       </row>
     </card>
+    <card v-if="order.state === 2" class="mt-4 p-4 bg-amber-50">
+      <row class="items-center">
+        <div>
+          <p class="mb-1 font-bold">پرداخت این سفارش ناتمام مانده است</p>
+          <p class="mb-0 text-sm">می‌توانید پرداخت را دوباره انجام دهید.</p>
+        </div>
+        <space/>
+        <inertia-link v-if="order.method === 2" :href="'/profile/factor/' + order.id" title="مشاهده فاکتور">
+          <btn class="bg-neutral-900 text-white rounded-full px-4 py-2">پرداخت فاکتور</btn>
+        </inertia-link>
+        <btn v-else class="bg-neutral-900 text-white rounded-full px-4 py-2" @click.native="repay">پرداخت مجدد</btn>
+      </row>
+    </card>
     <div v-for="bag in order.bags" :key="bag.id" class="bg-neutral-200 shadow-lg rounded-xl overflow-hidden mt-4">
       <inertia-link :title="bag.name"  :href="'/product/' + bag.pid + '/' + bag.name.toString().replace(/\s/g  , '-')">
         <row class="mx-0 pl-7">
@@ -123,6 +136,12 @@
         <span class="pr-1" v-text="getNumber(bank.reference)"></span>
       </p>
     </card>
+    <xdialog v-model="dialog">
+      <div class="flex justify-center align-center p-6 bg-white rounded-xl">
+        <icon :name="icons.bank" class="animate-bounce"/>
+        <span class="pr-2">در حال انتقال به درگاه</span>
+      </div>
+    </xdialog>
   </sidebar>
   <inertia-head>
     <title>نمایش سفارش</title>
@@ -151,11 +170,13 @@ import {
 } from '@mdi/js';
 
 import Sidebar from "@/components/side/profile";
+import {submitToGateway} from '@/js/gateway';
 
 export default {
   components: {Sidebar},
   data() {
     return {
+      dialog: false,
       icons: {
         account: mdiAccount,
         left: mdiArrowLeft,
@@ -188,6 +209,16 @@ export default {
     }
   },
   methods: {
+    async repay() {
+      if (this.dialog) return
+      this.dialog = true
+      this.axios.post('/pay', {id: this.order.id}).then(res => {
+        submitToGateway(res.data)
+      }).catch(() => {
+        this.dialog = false
+        this.$store.dispatch('notifications/update', {data: ['مشکلی پیش آمده است, ما در حال رفع مشکل هستیم, لطفا صبور باشید .'], type: 'error'})
+      })
+    },
     off(bag) {
       return parseInt(bag.available) === 0
     },

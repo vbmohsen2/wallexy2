@@ -80,6 +80,13 @@ export default class OrdersController {
     }))
   }
 
+  /** بازگرداندن سفارش فاکتوری به حالت انتظار پرداخت در صورت ناموفق بودن تراکنش */
+  private async restorePendingInvoice(order: Order) {
+    if (order.method === 2 && order.state === 2) {
+      await order.merge({state: 7, bank: 0, cancelAt: null}).save()
+    }
+  }
+
   /** اطلاع رسانی پرداخت موفق : کاربر , مدیران (75724) و پیام ارسال سفارش برای سفارش های فاکتوری (62266) */
   private async notify(order: Order, user: User) {
     await SMS.progress(user.number, order.id.toString())
@@ -181,7 +188,9 @@ export default class OrdersController {
     const user = await auth.use('web').user!
     const order = await Order.findOrFail(request.input('id'))
     if (order.userId !== user.id) return response.badRequest()
-    if (order.state !== 7) return response.badRequest()
+    // سفارش فاکتوری که پرداخت آن نیمه‌کاره مانده (state=2) هم باید قابل پرداخت مجدد باشد
+    const pendingInvoice = order.state === 7 || (order.state === 2 && order.method === 2)
+    if (!pendingInvoice) return response.badRequest()
     if (order.invoiceDue && order.invoiceDue < DateTime.now()) return response.unprocessableEntity('مهلت پرداخت این فاکتور به پایان رسیده است, برای صدور مجدد با پشتیبانی تماس بگیرید')
     const price = parseInt(order.total)
     if (isNaN(price) || price < 1000) return response.badRequest()
@@ -260,6 +269,7 @@ export default class OrdersController {
         sale: decrypt['SaleOrderId'],
         message: 'درخواست تایید تراکنش از سمت بانک با خطا مواجه شد' + Transaction.codes[parseInt(decrypt["ResCode"])]
       })
+      await this.restorePendingInvoice(order)
       return inertia.render('essential/verify', {code: 0, message: 'تراکنش ناموفق بود.'})
     }
     const checker = await Bank.query().where('sale', decrypt['SaleOrderId']).where('order_id', bank.orderId).where('mode', 'advance').where('type', 'تایید').where('status', 1).first()
@@ -409,8 +419,9 @@ export default class OrdersController {
                   reference: decrypt['SaleReferenceId'],
                   message: 'درخواست برگشت با موفقیت ثبت شد'
                 })
+                await this.restorePendingInvoice(order)
                 return inertia.render('essential/verify', {code: 0, message: 'تراکنش ناموفق بود, مبلغ پرداختی به زودی به حساب شما بازخواهد گشت.'})
-              }).catch(error => {
+              }).catch(async error => {
                 order.related('banks').create({
                   status: 1,
                   mode: 'advance',
@@ -425,6 +436,7 @@ export default class OrdersController {
                   reference: decrypt['SaleReferenceId'],
                   message: 'درخواست برگشت تراکنش از سمت بانک با خطا مواجه شد ' + error.message
                 })
+                await this.restorePendingInvoice(order)
                 return inertia.render('essential/verify', {code: 0, message: 'تراکنش ناموفق بود, مبلغ پرداختی به زودی به حساب شما بازخواهد گشت.'})
               })
           })

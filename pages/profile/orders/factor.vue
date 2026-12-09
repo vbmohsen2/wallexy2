@@ -152,7 +152,8 @@ export default {
       return this.order.user.information
     },
     pending() {
-      return this.order.state === 7
+      // فاکتور در انتظار پرداخت یا فاکتوری که پرداختش ناموفق مانده
+      return this.order.state === 7 || (this.order.state === 2 && this.order.method === 2)
     },
     expired() {
       return this.pending && this.order.invoice_due && new Date(this.order.invoice_due) < new Date()

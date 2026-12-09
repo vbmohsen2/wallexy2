@@ -12,8 +12,8 @@
             <icon :name="getStateIcon(order.state)" size="20"/>
             <span class="pr-1 py-2 mt-0.5" v-text="getState(order.state)"></span>
             <span v-if="order.state === 2 || order.state === 7" class="block mt-0.5 py-2 pr-2">|</span>
-            <btn v-if="order.state === 2" class="block text-neutral-500 " @click.native="repay(order.id)">پرداخت سفارش</btn>
-            <inertia-link v-if="order.state === 7" :href="'/profile/factor/' + order.id">
+            <btn v-if="order.state === 2 && order.method !== 2" class="block text-neutral-500 " @click.native="repay(order.id)">پرداخت سفارش</btn>
+            <inertia-link v-if="order.state === 7 || (order.state === 2 && order.method === 2)" :href="'/profile/factor/' + order.id">
               <btn class="block text-emerald-600">پرداخت فاکتور</btn>
             </inertia-link>
           </div>
