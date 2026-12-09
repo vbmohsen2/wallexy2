@@ -94,7 +94,12 @@
                   <icon :class="{'text-neutral-500' : bag.percent > 0}" :name="icons.money" class="transform translate-y-1" inline size="18"></icon>
                   <span class="pr-1">
                   {{ getCalculated(bag) }} تومان
+                  <span v-if="bag.count > 1" class="text-neutral-500">({{ bag.type === 'رول' ? 'هر رول' : 'هر عدد' }})</span>
                   </span>
+                </p>
+                <p v-if="bag.count > 1" class="mb-0 mt-1 font-bold text-emerald-700">
+                  <icon :name="icons.money" class="transform translate-y-1" inline size="18"></icon>
+                  <span class="pr-1">مجموع {{ getNumber(bag.count) }} {{ bag.type }} : {{ getBagTotal(bag) }} تومان</span>
                 </p>
                 <p v-if="bag.percent > 0" class="mb-0 mt-1 ">
                   <icon :name="icons.percent" class="transform translate-y-1" inline size="18"></icon>
@@ -118,29 +123,30 @@
                   <span v-else class="pr-1">قیمت این محصول {{ getPrice(bag.change) }} تومان کاهش یافته است</span>
                 </p>
               </inertia-link>
+              <div v-if="bag.count > 0" class="flex flex-wrap items-center gap-3 mt-2">
+                <span class="text-sm text-neutral-600">تعداد :</span>
+                <div class="flex items-center rounded-lg border border-neutral-300 bg-neutral-100 overflow-hidden">
+                  <button type="button" aria-label="افزایش تعداد" @click="increase(index)" class="px-3 py-1 text-xl leading-none text-neutral-700 hover:bg-neutral-200 active:bg-neutral-300">+</button>
+                  <span class="px-3 py-1 text-base font-bold text-center min-w-10" v-text="getNumber(bag.count)"/>
+                  <button type="button" aria-label="کاهش تعداد" @click="decrease(index)" class="px-3 py-1 text-xl leading-none text-neutral-700 hover:bg-neutral-200 active:bg-neutral-300">−</button>
+                </div>
+                <span class="text-sm text-neutral-600" v-text="bag.type"/>
+              </div>
             </w>
-            <div class="absolute w-9 px-0.5 h-full top-0 left-0 bg-neutral-100">
-              <row class="mx-0 flex-column justify-around py-1 h-full">
-                <div class="pt-1">
-                  <btn icon="کاهش تعداد محصول" @click.native="increase(index)">
-                    <icon :name="icons.plus" size="22"/>
-                  </btn>
-                  <btn class="mt-4" icon="افزایش تعداد محصول" @click.native="decrease(index)">
-                    <icon :name="icons.minus" size="22"></icon>
-                  </btn>
-                </div>
-                <div class="flex items-end pb-1">
-                  <btn icon="پاک کردن از سبد خرید" @click.native="deleteBag(index)">
-                    <icon :name="icons.delete" size="22"></icon>
-                  </btn>
-                </div>
-              </row>
+            <div class="absolute w-9 px-0.5 h-full top-0 left-0 bg-neutral-100 flex items-start justify-center pt-2">
+              <btn icon="پاک کردن از سبد خرید" @click.native="deleteBag(index)">
+                <icon :name="icons.delete" size="22"></icon>
+              </btn>
             </div>
           </row>
         </card>
       </w>
       <w v-if="bags.length > 0" lg="1/3" md="5/12" xl="1/4">
         <card>
+          <row class="px-4 py-2 bg-emerald-50 text-sm text-emerald-800 items-center">
+            <icon :name="icons.clock" size="16"/>
+            <span class="pr-1.5">زمان تقریبی ارسال : ۳ روز پس از پرداخت فاکتور</span>
+          </row>
           <row class="py-4 bg-neutral-100">
             <h3 class="px-4">تسویه حساب</h3>
             <space/>
@@ -183,12 +189,13 @@
                   </span>
               </row>
               <row v-if="invoiceMode" class="mt-2">
-                <span class="mb-0 text-xs text-neutral-500">قیمت نهایی پس از بررسی کارشناس فروش در فاکتور صادر شده اعلام می‌شود</span>
+                <span class="mb-0 text-xs text-neutral-500">با ثبت درخواست، موجودی و قیمت روز محصولات بررسی شده و فاکتور نهایی برای شما ارسال خواهد شد.</span>
               </row>
             </w>
           </row>
           <row class="mx-4 pb-4">
-            <btn v-if="authenticated && verified && invoiceMode" class="mx-auto border rounded-full border-neutral-900 w-full text-center" @click.native="request()">
+            <btn v-if="authenticated && verified && invoiceMode" class="mx-auto w-full rounded-xl bg-emerald-600 text-white font-bold shadow-md hover:bg-emerald-700 py-3 text-base" @click.native="request()">
+              <icon :name="icons.invoice" size="20" class="ml-2"/>
               درخواست صدور فاکتور
             </btn>
             <btn v-else-if="authenticated && verified" class="mx-auto border rounded-full border-neutral-900 w-full text-center" @click.native="pay()">
@@ -235,6 +242,7 @@ import {
   mdiArrowDownBoldBox,
   mdiBasketRemoveOutline,
   mdiCheckboxMultipleBlank, mdiCash,
+  mdiFileDocumentOutline,
 } from '@mdi/js';
 import {submitToGateway} from '@/js/gateway';
 
@@ -260,6 +268,7 @@ export default {
         basketFill: mdiBasketFill,
         down: mdiArrowDownBoldBox,
         delete: mdiBasketRemoveOutline,
+        invoice: mdiFileDocumentOutline,
         model: mdiCheckboxMultipleBlank
       }
     }
@@ -343,6 +352,15 @@ export default {
       } else {
         return this.getPrice(parseInt(bag.calculated).toFixed().toString())
       }
+    },
+    getBagTotal(bag) {
+      let unit
+      if (bag.width && bag.height && bag.width > 0 && bag.height > 0) {
+        unit = parseInt(bag.calculated).toFixed() * (bag.width / 100 * bag.height / 100)
+      } else {
+        unit = parseInt(bag.calculated).toFixed()
+      }
+      return this.getPrice(Math.floor(unit * bag.count))
     },
     getDimension(dimension) {
       if (dimension < 100) {

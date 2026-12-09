@@ -31,7 +31,7 @@
           <span class="py-2 text-sm" v-text="'کارشناسان فروش در حال بررسی سفارش هستند , لینک فاکتور با پیامک برای شما ارسال خواهد شد'"></span>
         </row>
         <row v-if="order.state === 7 && order.invoice_due" class="py-1 mt-0.5 bg-amber-50 justify-center">
-          <span class="py-2 text-sm" v-text="'مهلت پرداخت فاکتور تا ' + calculateDate(order.invoice_due) + ' دقیقه دیگر'"></span>
+          <span class="py-2 text-sm" v-text="'مهلت پرداخت فاکتور تا ' + formatDue(order.invoice_due)"></span>
         </row>
         <row class="p-3 bg-neutral-100 overflow-x-auto" nowrap>
           <w v-for="bag in order.bags" :key="bag.id" all="16" class="min-w-16 md:min-w-auto ml-3" :class="bag.available === 0 ? 'opacity-30 grayscale' : ''">
@@ -149,6 +149,19 @@ export default {
       const date = new Date(cancel)
       const different = date - now
       return this.getNumber(Math.ceil(different / (1000 * 60)))
+    },
+    formatDue(value) {
+      const date = new Date(value)
+      const now = new Date()
+      const dayKey = (d) => d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate()
+      const tomorrow = new Date(now)
+      tomorrow.setDate(tomorrow.getDate() + 1)
+      let prefix = ''
+      if (dayKey(date) === dayKey(now)) prefix = 'امروز '
+      else if (dayKey(date) === dayKey(tomorrow)) prefix = 'فردا '
+      const datePart = date.toLocaleDateString('fa-IR', { day: 'numeric', month: 'long' })
+      const hour = this.getNumber(date.getHours())
+      return prefix + datePart + ' ساعت ' + hour
     },
     async repay(id) {
       if (this.dialog) return
