@@ -24,7 +24,8 @@ export const mutations = {
       type: payload.type,
       model: payload.model.name,
       calculated: payload.model.calculated,
-      photo: payload.product.photos.length === 0 ? '/content/logo.svg' : payload.product.photos[0].normal
+      photo: payload.product.photos.length === 0 ? '/content/logo.svg' : payload.product.photos[0].normal,
+      note: ''
     }
     state.bags.push(bag)
   },
@@ -38,6 +39,11 @@ export const mutations = {
     if (parseInt(state.bags[index].count) < 2) return;
     state.bags[index].count--;
   },
+  note(state, payload) {
+    const bag = state.bags[payload.index];
+    if (!bag) return;
+    bag.note = String(payload.value || '').replace(/\s+/g, ' ').substring(0, 200);
+  },
   update(state, bags) {
     if (state.bags.length > 0) state.bags.map(cookie => bags.find(server => server.pid === cookie.pid) ? bags.find(server => server.pid === cookie.pid) : bags.push(cookie))
     state.bags = bags;
@@ -45,6 +51,7 @@ export const mutations = {
       // server side sends count , max and percent as strings , coerce them so the store stays numeric
       bag.count = parseInt(bag.count) || 0;
       bag.max = parseInt(bag.max) || 0;
+      bag.note = bag.note || '';
       bag.calculated = (bag.price - (bag.price * (bag.percent / 100))).toString()
       return bag;
     });
@@ -113,6 +120,15 @@ export const actions = {
   decrease({commit, dispatch, state}, index) {
     commit('timer', Date.now());
     commit('decrease', index);
+    setTimeout(function () {
+      if (Date.now() > state.timer + 500) {
+        dispatch('save');
+      }
+    }, 600);
+  },
+  note({commit, dispatch, state}, payload) {
+    commit('timer', Date.now());
+    commit('note', payload);
     setTimeout(function () {
       if (Date.now() > state.timer + 500) {
         dispatch('save');

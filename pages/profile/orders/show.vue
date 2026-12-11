@@ -113,6 +113,12 @@
               <span v-if="bag.width && bag.height && bag.width > 0 && bag.height > 0" v-text="getDimension(bag.height)"></span>
               <span v-if="trimmed(bag)" class="pr-1 text-xs text-neutral-600" v-text="'( از ' + getNumber(bag.requested) + ' تعداد سفارش شما )'"></span>
             </p>
+            <p v-if="bag.note" class="mb-0 mt-1 ">
+              <div class="bg-white border border-neutral-200 rounded-lg px-3 py-2">
+                <icon :name="icons.note" class="transform translate-y-1" inline size="16"></icon>
+                <span class="pr-1 whitespace-pre-wrap break-words" v-text="bag.note"></span>
+              </div>
+            </p>
           </w>
         </row>
       </inertia-link>
@@ -155,7 +161,7 @@ import {
   mdiArrowRight,
   mdiBank, mdiBasket, mdiBasketFill,
   mdiCalendar, mdiClockOutline, mdiFileDocumentOutline,
-  mdiCheckboxMultipleBlank,
+  mdiCheckboxMultipleBlank, mdiNote,
   mdiCheckCircle,
   mdiCircleSlice5,
   mdiCloseCircle,
@@ -196,6 +202,7 @@ export default {
         cardCheck: mdiCreditCardMultiple,
         cardFailed: mdiCreditCardRemove,
         model: mdiCheckboxMultipleBlank,
+        note: mdiNote,
         product: mdiCube,
         percent: mdiSackPercent,
         size: mdiImageSizeSelectLarge,

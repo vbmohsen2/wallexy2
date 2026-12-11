@@ -6,9 +6,10 @@
         <p class="mb-1 font-bold">درخواست صدور فاکتور شما ثبت شد</p>
         <p class="mb-0 text-sm">
           سفارش {{ getNumber(invoice.id) }} در نوبت بررسی کارشناسان فروش است. صدور فاکتور ممکن است تا چند ساعت کاری
-          (شنبه تا پنجشنبه , ساعت ۹ تا ۱۸) زمان ببرد. به محض صدور فاکتور , لینک آن با پیامک برای شما ارسال خواهد شد.
+          زمان ببرد. به محض صدور فاکتور , لینک آن با پیامک برای شما ارسال خواهد شد.
           در این مرحله نیازی به پرداخت هیچ مبلغی نیست.
         </p>
+
         <inertia-link :href="'/profile/orders/' + invoice.id" title="جزئیات سفارش">
           <btn class="bg-neutral-900 text-white rounded-full px-4 py-2 mt-2">جزئیات سفارش</btn>
         </inertia-link>
@@ -132,6 +133,25 @@
                 </div>
                 <span class="text-sm text-neutral-600" v-text="bag.type"/>
               </div>
+              <div class="mt-2.5 pt-2 border-t border-neutral-300">
+                <label :for="'note-' + index" class="flex items-center text-xs font-semibold text-neutral-600 mt-2">
+                  <icon :name="icons.note" inline class="transform translate-y-0.5" size="16"/>
+                  <span class="pr-1">یاداشت محصول</span>
+                </label>
+                <textarea :id="'note-' + index" :value="bag.note || ''" @input="setNote(index , $event.target.value)" rows="2"
+                          :placeholder="notePlaceholder"
+                          class="w-full min-h-[52px] bg-white border rounded-lg px-3 py-2 text-sm leading-6 focus:outline-none focus:border-emerald-400"
+                          :class="[(bag.note || '').length > 0 ? 'border-neutral-300' : 'border-dashed border-neutral-400']"></textarea>
+                <div class="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 mt-1">
+                  <span class="text-xs text-neutral-500" v-text="getNumber(200 - (bag.note || '').length) + ' ' + 'کاراکتر'"/>
+                </div>
+                <div class="flex mt-1.5">
+                  <btn v-if="(bag.note || '').length > 0" class="text-xs text-neutral-500 hover:text-neutral-800" @click.native="setNote(index , '')">
+                    <icon :name="icons.close" size="14"/>
+                    <span class="pr-1">پاک کردن یاداشت محصل</span>
+                  </btn>
+                </div>
+              </div>
             </w>
             <div class="absolute w-9 px-0.5 h-full top-0 left-0 bg-neutral-100 flex items-start justify-center pt-2">
               <btn icon="پاک کردن از سبد خرید" @click.native="deleteBag(index)">
@@ -241,7 +261,7 @@ import {
   mdiArrowUpBoldBox,
   mdiArrowDownBoldBox,
   mdiBasketRemoveOutline,
-  mdiCheckboxMultipleBlank, mdiCash,
+  mdiCheckboxMultipleBlank, mdiCash, mdiNote, mdiClose,
   mdiFileDocumentOutline,
 } from '@mdi/js';
 import {submitToGateway} from '@/js/gateway';
@@ -251,6 +271,7 @@ export default {
     return {
       visible: false,
       dialog: false,
+      notePlaceholder: 'مثال کد آلبوم , نام آلبوم ,صفحه یا لت نامبر',
       icons: {
         plus: mdiArrowUp,
         bank: mdiBankOutline,
@@ -269,7 +290,9 @@ export default {
         down: mdiArrowDownBoldBox,
         delete: mdiBasketRemoveOutline,
         invoice: mdiFileDocumentOutline,
-        model: mdiCheckboxMultipleBlank
+        model: mdiCheckboxMultipleBlank,
+        note: mdiNote,
+        close: mdiClose
       }
     }
   },
@@ -321,6 +344,10 @@ export default {
     this.visible = true
   },
   methods: {
+    setNote(index, value) {
+      if (this.authenticated) this.$store.dispatch('basket/note', {index, value});
+      else this.$store.commit('basket/note', {index, value});
+    },
     deleteBag(index) {
       if (this.authenticated) this.$store.dispatch('basket/remove', index);
       else this.$store.commit('basket/remove', index);

@@ -80,7 +80,8 @@ export default class Validation {
           height: schema.number.optional([rules.gt(0)]),
           width: schema.number.optional([rules.gt(0)]),
           count: schema.number([rules.gt(0)]),
-          pid: schema.number([rules.gt(0)])
+          pid: schema.number([rules.gt(0)]),
+          note: schema.string.optional({escape: true, trim: true}, [rules.maxLength(200)])
         }))
       }
     )

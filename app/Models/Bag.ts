@@ -46,6 +46,10 @@ export default class Bag extends BaseModel {
   @column()
   public requested: number | null
 
+  /** پیam that the customer writes for this item */
+  @column()
+  public note: string | null
+
   @column()
   public width: number
 
