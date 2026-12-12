@@ -133,24 +133,39 @@
                 </div>
                 <span class="text-sm text-neutral-600" v-text="bag.type"/>
               </div>
-              <div class="mt-2.5 pt-2 border-t border-neutral-300">
-                <label :for="'note-' + index" class="flex items-center text-xs font-semibold text-neutral-600 mt-2">
-                  <icon :name="icons.note" inline class="transform translate-y-0.5" size="16"/>
-                  <span class="pr-1">یاداشت محصول</span>
-                </label>
-                <textarea :id="'note-' + index" :value="bag.note || ''" @input="setNote(index , $event.target.value)" rows="2"
-                          :placeholder="notePlaceholder"
-                          class="w-full min-h-[52px] bg-white border rounded-lg px-3 py-2 text-sm leading-6 focus:outline-none focus:border-emerald-400"
-                          :class="[(bag.note || '').length > 0 ? 'border-neutral-300' : 'border-dashed border-neutral-400']"></textarea>
-                <div class="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 mt-1">
-                  <span class="text-xs text-neutral-500" v-text="getNumber(200 - (bag.note || '').length) + ' ' + 'کاراکتر'"/>
+              <div class="mt-3">
+                <div class="rounded-xl border bg-white transition-colors duration-200 focus-within:ring-2 focus-within:ring-emerald-100"
+                     :class="(bag.note || '').length > 0 ? 'border-emerald-300' : 'border-neutral-200'">
+                  <div class="flex items-center justify-between px-3 pt-2.5">
+                    <label :for="'note-' + index" class="flex items-center gap-1.5 text-xs font-bold text-neutral-700">
+                      <icon :name="icons.note" inline size="16" :class="(bag.note || '').length > 0 ? 'text-emerald-600' : 'text-neutral-400'"/>
+                      <span>یادداشت محصول</span>
+                    </label>
+                    <span class="text-[11px] font-semibold tabular-nums"
+                          :class="(bag.note || '').length >= 200 ? 'text-amber-600' : 'text-neutral-400'"
+                          v-text="getNumber((bag.note || '').length) + ' / ' + getNumber(200)"/>
+                  </div>
+                  <textarea :id="'note-' + index" :value="bag.note || ''" @input="setNote(index , $event.target.value)" maxlength="200" rows="2"
+                            :placeholder="notePlaceholder"
+                            class="note-area w-full resize-none bg-white px-3 py-2 text-sm leading-6 text-neutral-800 placeholder:text-neutral-400 focus:outline-none"></textarea>
+                  <div class="flex items-center gap-2.5 px-3 pb-2.5">
+                    <div class="h-1 flex-1 overflow-hidden rounded-full bg-neutral-200">
+                      <div class="h-full rounded-full transition-all duration-300"
+                           :class="(bag.note || '').length >= 200 ? 'bg-amber-400' : 'bg-emerald-500'"
+                           :style="{ width: ((bag.note || '').length / 200 * 100) + '%' }"></div>
+                    </div>
+                    <button v-if="(bag.note || '').length > 0" type="button" @click="setNote(index , '')"
+                            aria-label="پاک کردن یادداشت"
+                            class="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-700 active:scale-95">
+                      <icon :name="icons.close" inline size="13"/>
+                      <span>پاک کردن</span>
+                    </button>
+                  </div>
                 </div>
-                <div class="flex mt-1.5">
-                  <btn v-if="(bag.note || '').length > 0" class="text-xs text-neutral-500 hover:text-neutral-800" @click.native="setNote(index , '')">
-                    <icon :name="icons.close" size="14"/>
-                    <span class="pr-1">پاک کردن یاداشت محصل</span>
-                  </btn>
-                </div>
+                <p v-if="(bag.note || '').length >= 200" class="mt-1.5 flex items-center gap-1 text-[11px] text-amber-600">
+                  <icon :name="icons.alert" inline size="13"/>
+                  <span>به حداکثر طول مجاز یادداشت (۲۰۰ کاراکتر) رسیدید</span>
+                </p>
               </div>
             </w>
             <div class="absolute w-9 px-0.5 h-full top-0 left-0 bg-neutral-100 flex items-start justify-center pt-2">
@@ -345,8 +360,19 @@ export default {
   },
   methods: {
     setNote(index, value) {
+      value = (value || '').slice(0, 200)
       if (this.authenticated) this.$store.dispatch('basket/note', {index, value});
       else this.$store.commit('basket/note', {index, value});
+      this.syncNoteField(index)
+    },
+    syncNoteField(index) {
+      const field = document.getElementById('note-' + index)
+      if (!field) return
+      const note = (this.bags[index] && this.bags[index].note) || ''
+      if (field.value === note) return
+      const caret = Math.min(field.selectionEnd, note.length)
+      field.value = note
+      field.setSelectionRange(caret, caret)
     },
     deleteBag(index) {
       if (this.authenticated) this.$store.dispatch('basket/remove', index);
@@ -470,3 +496,14 @@ export default {
   },
 }
 </script>
+
+<style scoped>
+.note-area {
+  background-color: #ffffff;
+  border-radius: 0 0 0.75rem 0.75rem;
+}
+.note-area::selection {
+  background: #a7f3d0;
+  color: #064e3b;
+}
+</style>

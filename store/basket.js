@@ -1,3 +1,17 @@
+// the note box is limited to 200 characters; the server escapes the value before
+// checking its length, so the stored note has to fit that limit once escaped
+export const noteLimit = 200;
+
+export const fitNote = (value) => {
+  // keep the text exactly as typed (spaces, double spaces, newlines); only the
+  // escaped-length cap below may truncate it. Trimming here would eat a trailing
+  // space the moment it is typed, because the field is synced back from this value.
+  let note = String(value || '');
+  const escape = (item) => item.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+  while (note.length > 0 && escape(note).length > noteLimit) note = note.substring(0, note.length - 1);
+  return escape(note).length > noteLimit ? '' : note;
+};
+
 export const mutations = {
   add(state, payload) {
     if (state.bags.filter(bag => bag.pid === payload.product.id && (bag.model === payload.model.name || bag.model === 'single')).length > 0) {
@@ -42,7 +56,7 @@ export const mutations = {
   note(state, payload) {
     const bag = state.bags[payload.index];
     if (!bag) return;
-    bag.note = String(payload.value || '').replace(/\s+/g, ' ').substring(0, 200);
+    bag.note = fitNote(payload.value);
   },
   update(state, bags) {
     if (state.bags.length > 0) state.bags.map(cookie => bags.find(server => server.pid === cookie.pid) ? bags.find(server => server.pid === cookie.pid) : bags.push(cookie))
