@@ -1,13 +1,14 @@
 import fs from "fs";
 import xmlbuilder from 'xmlbuilder'
 import Application from '@ioc:Adonis/Core/Application'
-import Database from "@ioc:Adonis/Lucid/Database"
 
 export default class Sitemap {
   public static async run() {
     const {default: Blog} = await import('App/Models/Blog')
     const {default: Product} = await import('App/Models/Product')
     const {default: Category} = await import('App/Models/Category')
+    /** مانند بقیه سرویس ها، فضای نام دیتابیس باید داخل run و به صورت lazy import شود چون فایل در مرحله load شدن provider ها (پیش از ثبت Lucid) require می شود */
+    const {default: Database} = await import('@ioc:Adonis/Lucid/Database')
 
     const blogs = await Blog.all()
     const categories = await Category.all()
