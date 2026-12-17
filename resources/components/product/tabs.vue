@@ -8,6 +8,9 @@
         </div>
         <div :class="tab === 2 ? 'border-neutral-700 transition-colors duration-500' : ''" class="pb-1  cursor-pointer px-3 border-b-2" @click="selectTab(2)">مشخصات</div>
         <div :class="tab === 3 ? 'border-neutral-700 transition-colors duration-500' : ''" class="pb-1  cursor-pointer px-3 border-b-2" @click="selectTab(3)">نظرات</div>
+        <div v-if="hasAlbumMedia" :class="tab === 4 ? 'border-neutral-700 transition-colors duration-500' : ''"
+             class="pb-1 cursor-pointer px-3 border-b-2 whitespace-nowrap" @click="selectTab(4)">فایل آلبوم
+        </div>
       </div>
     </row>
     <container>
@@ -31,6 +34,11 @@
                   </row>
                 </w>
               </row>
+            </div>
+          </expand>
+          <expand>
+            <div v-if="hasAlbumMedia" v-show="tab === 4" class="p-4 pt-6">
+              <album-media :media="product.category"/>
             </div>
           </expand>
           <expand>
@@ -180,10 +188,11 @@ import {
 } from '@mdi/js';
 
 import Expand from "@/transitions/expand";
+import AlbumMedia from "@/components/product/album-media";
 
 export default {
   props: ['product'],
-  components: {Expand},
+  components: {Expand, AlbumMedia},
   data() {
     return {
       editor: false,
@@ -234,6 +243,10 @@ export default {
     },
     administrator() {
       return this.authenticated && this.$page.props.user && this.$page.props.user.type > 0
+    },
+    hasAlbumMedia() {
+      const category = this.product && this.product.category
+      return !!(category && (category.video || category.document))
     },
   },
   methods: {

@@ -1,4 +1,4 @@
-import {BaseModel, BelongsTo, belongsTo, column, HasMany, hasMany, ManyToMany, manyToMany} from '@ioc:Adonis/Lucid/Orm'
+import {BaseModel, BelongsTo, belongsTo, column, computed, HasMany, hasMany, ManyToMany, manyToMany} from '@ioc:Adonis/Lucid/Orm'
 import Product from "App/Models/Product";
 
 export default class Category extends BaseModel {
@@ -19,6 +19,37 @@ export default class Category extends BaseModel {
 
   @column()
   public price: string
+
+  @column({serializeAs: null})
+  public video: string | null
+
+  @column()
+  public videoName: string | null
+
+  @column()
+  public videoSize: number | null
+
+  @column({serializeAs: null})
+  public document: string | null
+
+  @column()
+  public documentName: string | null
+
+  @column()
+  public documentSize: number | null
+
+  @column()
+  public documentType: string | null
+
+  @computed({serializeAs: 'video'})
+  public get videoUrl() {
+    return this.video ? 'https://static.wallexy.ir' + this.video : null
+  }
+
+  @computed({serializeAs: 'document'})
+  public get documentUrl() {
+    return this.document ? 'https://static.wallexy.ir' + this.document : null
+  }
 
   @column({
     prepare: (value: Array<any>) => JSON.stringify(value),

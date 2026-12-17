@@ -5,6 +5,7 @@ import Category from "App/Models/Category";
 import Product from "App/Models/Product";
 import Shared from "App/Helpers/Shared";
 import FileSystem from "App/Helpers/FileSystem";
+import Drive from "@ioc:Adonis/Core/Drive";
 
 
 export default class CategoriesController {
@@ -53,6 +54,8 @@ export default class CategoriesController {
     await category.loadCount('children').loadCount('products')
     if (category.$extras.products_count > 0) return response.forbidden('این دسته بندی دارای محصول میباشد')
     if (category.$extras.children_count > 0) return response.forbidden('این دسته بندی دسته بندی ها زیر مجموعه دارد')
+    await this.removeFile(category.video)
+    await this.removeFile(category.document)
     await category.delete();
     return response.ok({id: category.id});
   }
@@ -64,6 +67,87 @@ export default class CategoriesController {
     await photo.moveToDisk('categories/' + FileSystem.getDate())
     await category.merge({photo: '/categories/' + FileSystem.getDate() + '/' + photo.fileName}).save()
     return response.ok(true)
+  }
+
+  public async video({request, response}: HttpContextContract) {
+    const category = await Category.findOrFail(request.param('category'))
+    const video = request.file('video', {
+      size: '200mb',
+      extnames: ['mp4', 'webm', 'ogg'],
+    })
+    if (!video) return response.unprocessableEntity({message: 'فایل ویدیویی انتخاب نشده است.'})
+    if (!video.isValid) {
+      const error = video.errors[0]
+      const message = error.type === 'size'
+        ? 'حجم فایل ویدیویی نباید بیشتر از ۲۰۰ مگابایت باشد.'
+        : 'فرمت فایل ویدیویی مجاز نیست. فرمت‌های مجاز: mp4, webm, ogg'
+      return response.unprocessableEntity({message})
+    }
+    const old = category.video
+    const path = await this.upload(video, 'categories/media/' + FileSystem.getDate())
+    await category.merge({
+      video: path,
+      videoName: video.clientName,
+      videoSize: video.size,
+    }).save()
+    await this.removeFile(old)
+    return response.ok(category)
+  }
+
+  public async destroyVideo({request, response}: HttpContextContract) {
+    const category = await Category.findOrFail(request.param('category'))
+    await this.removeFile(category.video)
+    await category.merge({video: null, videoName: null, videoSize: null}).save()
+    return response.ok(category)
+  }
+
+  public async document({request, response}: HttpContextContract) {
+    const category = await Category.findOrFail(request.param('category'))
+    const document = request.file('document', {
+      size: '50mb',
+      extnames: ['pdf', 'zip'],
+    })
+    if (!document) return response.unprocessableEntity({message: 'فایل انتخاب نشده است.'})
+    if (!document.isValid) {
+      const error = document.errors[0]
+      const message = error.type === 'size'
+        ? 'حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.'
+        : 'فرمت فایل مجاز نیست. فرمت‌های مجاز: pdf, zip'
+      return response.unprocessableEntity({message})
+    }
+    const old = category.document
+    const path = await this.upload(document, 'categories/media/' + FileSystem.getDate())
+    await category.merge({
+      document: path,
+      documentName: document.clientName,
+      documentSize: document.size,
+      documentType: document.extname || null,
+    }).save()
+    await this.removeFile(old)
+    return response.ok(category)
+  }
+
+  public async destroyDocument({request, response}: HttpContextContract) {
+    const category = await Category.findOrFail(request.param('category'))
+    await this.removeFile(category.document)
+    await category.merge({
+      document: null,
+      documentName: null,
+      documentSize: null,
+      documentType: null,
+    }).save()
+    return response.ok(category)
+  }
+
+  private async upload(file: any, directory: string) {
+    const name = Date.now() + '-' + Math.random().toString(36).slice(2, 10) + '.' + file.extname
+    await file.moveToDisk(directory, {name})
+    return '/' + directory + '/' + name
+  }
+
+  private async removeFile(path: string | null) {
+    if (!path) return
+    await Drive.delete(path)
   }
 
 }

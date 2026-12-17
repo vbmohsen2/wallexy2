@@ -60,6 +60,12 @@
               </ul>
             </div>
           </xmenu>
+          <button v-if="hasMedia" type="button"
+                  class="flex items-center rounded-full bg-white/85 hover:bg-white border border-neutral-200 px-3 py-1.5 mx-1 text-xs sm:text-sm text-neutral-800 shadow-sm transition transform active:scale-95"
+                  @click="mediaDialog = true">
+            <icon :name="category.video ? icons.video : icons.file" size="18"/>
+            <span class="pr-1.5 whitespace-nowrap">فایل آلبوم</span>
+          </button>
           <space/>
           <inertia-link v-if="administrator" :headers="{id : category.id}" href="/xproduct/create">
             <btn icon>
@@ -169,6 +175,26 @@
         </row>
       </container>
     </div>
+    <xdialog v-model="mediaDialog">
+      <div class="bg-white rounded-2xl shadow-2xl w-[calc(100vw-24px)] max-w-3xl max-h-[90vh] overflow-y-auto scrollbar">
+        <row class="px-4 py-3 special items-center sticky top-0 z-10">
+          <div class="flex items-center min-w-0">
+            <span class="text-neutral-800 flex items-center"><icon :name="category.video ? icons.video : icons.file" size="20"/></span>
+            <div class="pr-2 min-w-0">
+              <span class="block text-sm font-bold">فایل آلبوم</span>
+              <span class="block text-[11px] text-neutral-500 truncate" v-text="category.name"></span>
+            </div>
+          </div>
+          <space/>
+          <btn icon label="بستن" @click="mediaDialog = false">
+            <icon :name="icons.close" size="20"/>
+          </btn>
+        </row>
+        <div class="p-4">
+          <album-media v-if="mediaDialog" :media="category"/>
+        </div>
+      </div>
+    </xdialog>
     <container>
       <row class="-mx-1">
         <inertia-link v-for="product in products" :key="product.id" :headers="{category : true}"
@@ -241,10 +267,14 @@ import {
   mdiHeart,
   mdiPlusBoxOutline,
   mdiShape,
-  mdiSort
+  mdiSort,
+  mdiVideo,
+  mdiFileDocumentOutline
 } from '@mdi/js';
+import AlbumMedia from "@/components/product/album-media";
 
 export default {
+  components: {AlbumMedia},
   data() {
     return {
       page: 1,
@@ -253,6 +283,7 @@ export default {
       sortMenu: false,
       available: false,
       filterDialog: false,
+      mediaDialog: false,
       min: this.$page.props.category.low,
       max: this.$page.props.category.high,
       sortType: this.$page.props.category.sort,
@@ -272,10 +303,15 @@ export default {
         news: mdiCalendar,
         seller: mdiBasketPlus,
         eye: mdiEyeOutline,
+        video: mdiVideo,
+        file: mdiFileDocumentOutline,
       },
     }
   },
   computed: {
+    hasMedia() {
+      return !!(this.category && (this.category.video || this.category.document))
+    },
     authenticated() {
       return this.$page.props.authenticated
     },

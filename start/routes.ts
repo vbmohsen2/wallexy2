@@ -44,6 +44,10 @@ Route.put('xproduct/:pid/description', 'ProductsController.description').middlew
 
 // Category
 Route.post('xcategory/:category/photo', 'CategoriesController.photo').middleware('auth').middleware('admin').as('category.photo')
+Route.post('xcategory/:category/video', 'CategoriesController.video').middleware('auth').middleware('admin').as('category.video')
+Route.delete('xcategory/:category/video', 'CategoriesController.destroyVideo').middleware('auth').middleware('admin').as('category.video.destroy')
+Route.post('xcategory/:category/document', 'CategoriesController.document').middleware('auth').middleware('admin').as('category.document')
+Route.delete('xcategory/:category/document', 'CategoriesController.destroyDocument').middleware('auth').middleware('admin').as('category.document.destroy')
 
 //Order
 Route.get('basket', 'OrdersController.basket')
