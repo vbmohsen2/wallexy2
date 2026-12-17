@@ -48,6 +48,7 @@ Route.post('xcategory/:category/video', 'CategoriesController.video').middleware
 Route.delete('xcategory/:category/video', 'CategoriesController.destroyVideo').middleware('auth').middleware('admin').as('category.video.destroy')
 Route.post('xcategory/:category/document', 'CategoriesController.document').middleware('auth').middleware('admin').as('category.document')
 Route.delete('xcategory/:category/document', 'CategoriesController.destroyDocument').middleware('auth').middleware('admin').as('category.document.destroy')
+Route.put('xcategory/:category/aparat-url', 'CategoriesController.aparatUrl').middleware('auth').middleware('admin').as('category.aparat_url')
 
 //Order
 Route.get('basket', 'OrdersController.basket')

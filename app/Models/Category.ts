@@ -23,6 +23,9 @@ export default class Category extends BaseModel {
   @column({serializeAs: null})
   public video: string | null
 
+  @column({serializeAs: 'aparat_url'})
+  public aparatUrl: string | null
+
   @column()
   public videoName: string | null
 

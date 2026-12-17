@@ -181,6 +181,39 @@
               </button>
             </div>
           </w>
+          <w class="mt-3">
+            <div class="rounded-xl border border-neutral-200 p-3">
+              <div class="flex items-center">
+                <div class="h-10 w-10 rounded-lg bg-neutral-100 text-neutral-700 flex items-center justify-center shrink-0">
+                  <icon :name="icons.video" size="22"/>
+                </div>
+                <div class="pr-3 min-w-0 flex-1">
+                  <span class="block text-sm font-bold">ویدیوی آپارات</span>
+                  <span class="block text-[11px] text-neutral-500 mt-0.5">لینک یا hash ویدیو در آپارات</span>
+                </div>
+              </div>
+              <div v-if="model.aparat_url" class="mt-3 rounded-lg bg-neutral-100 px-3 py-2.5">
+                <div class="flex items-center">
+                  <div class="min-w-0 flex-1">
+                    <span class="block text-xs text-neutral-800 truncate" v-text="model.aparat_url"></span>
+                  </div>
+                  <button type="button" class="mr-2 shrink-0 rounded-lg p-2 text-rose-600 hover:bg-rose-50 transition disabled:opacity-40"
+                      :disabled="aparatDeleting" aria-label="حذف لینک آپارات" @click="deleteAparatUrl">
+                    <icon :name="aparatDeleting ? icons.loading : icons.deleteMedia" :class="{'animate-spin': aparatDeleting}" size="18"/>
+                  </button>
+                </div>
+              </div>
+              <w class="mt-3">
+                <xinput v-model="model.aparat_url" :prepend-icon="icons.video" name="لینک آپارات"/>
+              </w>
+              <button type="button"
+                      class="mt-3 w-full rounded-lg border border-neutral-300 py-2.5 text-sm flex items-center justify-center hover:bg-neutral-100 transition transform active:scale-[0.99] disabled:opacity-50 disabled:cursor-wait"
+                      :disabled="aparatSaving" @click="saveAparatUrl">
+                <icon :name="aparatSaving ? icons.loading : icons.upload" :class="{'animate-spin': aparatSaving}" size="18"/>
+                <span class="pr-2" v-text="aparatSaving ? 'در حال ذخیره لینک...' : (model.aparat_url ? 'جایگزینی ویدیو' : 'لینک ویدیوی آپارات')"></span>
+              </button>
+            </div>
+          </w>
         </row>
       </div>
       <row class="pb-3 px-2">
@@ -237,6 +270,24 @@
       </row>
     </div>
   </xdialog>
+  <xdialog v-model="aparatConfirmDialogModel">
+    <div class="rounded-xl bg-white overflow-hidden max-w-screen-xs w-full">
+      <row class="px-3 py-4 special">
+        <div class="w-full">
+          <span>با ذخیره لینک آپارات، ویدیوی آپلود شده فعلی حذف می‌شود.</span>
+          <span class="mr-1" v-text="model.category"></span>
+        </div>
+      </row>
+      <row class="py-3 px-2">
+        <btn @click="keepVideo">
+          نگه داشتن ویدیو
+        </btn>
+        <btn @click="deleteVideoAndSaveAparat">
+          حذف ویدیو و ذخیره لینک
+        </btn>
+      </row>
+    </div>
+  </xdialog>
 </template>
 
 <script>
@@ -266,6 +317,10 @@ export default {
       videoDeleting: false,
       documentUploading: false,
       documentDeleting: false,
+      aparatSaving: false,
+      aparatDeleting: false,
+      aparatConfirmDialogModel: false,
+      pendingAparatUrl: null,
       categories: [],
       increase: false,
       categoryPriceDialogModel: false,
@@ -288,6 +343,7 @@ export default {
         document_name: null,
         document_size: null,
         document_type: null,
+        aparat_url: null,
         chips: [{name: 'نوع طرح', values: []}, {name: 'رنگ طرح', values: []}, {name: 'رنگ زمینه', values: []}, {name: 'نوع کاربری', values: []}, {name: 'برند', values: []}]
       },
       icons: {
@@ -385,6 +441,7 @@ export default {
       this.model.document_name = item.document_name || null
       this.model.document_size = item.document_size || null
       this.model.document_type = item.document_type || null
+      this.model.aparat_url = item.aparat_url || null
       this.photo = null
       this.categoryEditingDialogModel = true
       this.model.description = item.description
@@ -403,6 +460,7 @@ export default {
       this.model.document_name = null
       this.model.document_size = null
       this.model.document_type = null
+      this.model.aparat_url = null
       this.photo = null
       this.categoryEditingDialogModel = false
       this.model.chips = [{name: 'نوع طرح', values: []}, {name: 'رنگ طرح', values: []}, {name: 'رنگ زمینه', values: []}, {name: 'نوع کاربری', values: []}, {name: 'برند', values: []}]
@@ -497,6 +555,94 @@ export default {
       this.model.document_name = data.document_name || null
       this.model.document_size = data.document_size || null
       this.model.document_type = data.document_type || null
+      this.model.aparat_url = data.aparat_url || null
+    },
+    parseAparatUrl(raw) {
+      const url = (raw || '').trim()
+      if (!url) return ''
+      // If it's already an embed URL, use as-is
+      if (url.includes('/video/video/embed/videohash/') || url.includes('/video/embed/videohash/') || url.includes('vt/frame')) {
+        return url
+      }
+      // Extract hash from common Aparat URL formats
+      let hash = ''
+      const patterns = [
+        /\/v\/([^\/?\s]+)/i,          // https://www.aparat.com/v/abc123
+        /\/video\/([^\/?\s]+)/i,      // https://www.aparat.com/video/abc123
+        /\/videohash\/([^\/?\s]+)/i,  // .../videohash/abc123
+        /\/([^\/?\s]+)\/?$/i          // .../abc123
+      ]
+      for (const p of patterns) {
+        const match = url.match(p)
+        if (match && match[1]) {
+          hash = match[1]
+          break
+        }
+      }
+      if (!hash && /^[a-zA-Z0-9_-]+$/.test(url)) hash = url
+      if (!hash) return url
+      return 'https://www.aparat.com/video/video/embed/videohash/' + hash + '/vt/frame?titleShow=true'
+    },
+    saveAparatUrl() {
+      const parsed = this.parseAparatUrl(this.model.aparat_url)
+      if (!parsed) {
+        return this.$store.dispatch('alerts/update', {message: 'لینک یا hash ویدیوی آپارات را وارد کنید.', type: 'warning'})
+      }
+      if (this.model.video) {
+        this.pendingAparatUrl = parsed
+        this.aparatConfirmDialogModel = true
+        return
+      }
+      this.aparatSaving = true
+      this.axios.put('/xcategory/' + this.model.id + '/aparat-url', {aparat_url: parsed, delete_video: false})
+        .then(() => {
+          this.model.aparat_url = parsed
+          this.$emit('update')
+          this.$store.dispatch('alerts/update', {message: 'لینک ویدیوی آپارات ذخیره شد.', type: 'success'})
+        }).catch(err => {
+          this.$store.dispatch('alerts/update', {message: this.errorMessage(err, 'مشکلی پیش آمده است'), type: 'error'})
+        }).finally(() => {
+          this.aparatSaving = false
+        })
+    },
+    deleteAparatUrl() {
+      if (this.aparatDeleting) return
+      this.aparatDeleting = true
+      this.axios.put('/xcategory/' + this.model.id + '/aparat-url', {aparat_url: null})
+        .then(() => {
+          this.model.aparat_url = null
+          this.$emit('update')
+          this.$store.dispatch('alerts/update', {message: 'لینک ویدیوی آپارات حذف شد.', type: 'success'})
+        }).catch(err => {
+          this.$store.dispatch('alerts/update', {message: this.errorMessage(err, 'مشکلی پیش آمده است'), type: 'error'})
+        }).finally(() => {
+          this.aparatDeleting = false
+        })
+    },
+    deleteVideoAndSaveAparat() {
+      this.aparatConfirmDialogModel = false
+      const parsed = this.pendingAparatUrl || this.parseAparatUrl(this.model.aparat_url)
+      this.aparatSaving = true
+      this.axios.put('/xcategory/' + this.model.id + '/aparat-url', {aparat_url: parsed, delete_video: true})
+        .then(() => {
+          this.model.aparat_url = parsed
+          this.model.video = null
+          this.model.video_name = null
+          this.model.video_size = null
+          this.pendingAparatUrl = null
+          this.$emit('update')
+          this.$store.dispatch('alerts/update', {message: 'ویدیوی آپلود شده حذف و لینک ویدیوی آپارات جایگزین شد.', type: 'success'})
+        }).catch(err => {
+          this.$store.dispatch('alerts/update', {message: this.errorMessage(err, 'مشکلی پیش آمده است'), type: 'error'})
+        }).finally(() => {
+          this.aparatSaving = false
+        })
+    },
+    keepVideo() {
+      this.aparatConfirmDialogModel = false
+      this.pendingAparatUrl = null
+      this.aparatSaving = false
+      this.$store.dispatch('alerts/update', {message: 'ویدیوی آپلود شده نگه داشته شد.', type: 'warning'})
     },
     errorMessage(err, fallback) {
       if (err && err.response && err.response.data) {

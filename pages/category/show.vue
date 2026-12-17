@@ -63,7 +63,7 @@
           <button v-if="hasMedia" type="button"
                   class="flex items-center rounded-full bg-white/85 hover:bg-white border border-neutral-200 px-3 py-1.5 mx-1 text-xs sm:text-sm text-neutral-800 shadow-sm transition transform active:scale-95"
                   @click="mediaDialog = true">
-            <icon :name="category.video ? icons.video : icons.file" size="18"/>
+            <icon :name="(category.video || category.aparat_url) ? icons.video : icons.file" size="18"/>
             <span class="pr-1.5 whitespace-nowrap">فایل آلبوم</span>
           </button>
           <space/>
@@ -179,7 +179,7 @@
       <div class="bg-white rounded-2xl shadow-2xl w-[calc(100vw-24px)] max-w-3xl max-h-[90vh] overflow-y-auto scrollbar">
         <row class="px-4 py-3 special items-center sticky top-0 z-10">
           <div class="flex items-center min-w-0">
-            <span class="text-neutral-800 flex items-center"><icon :name="category.video ? icons.video : icons.file" size="20"/></span>
+            <span class="text-neutral-800 flex items-center"><icon :name="(category.video || category.aparat_url) ? icons.video : icons.file" size="20"/></span>
             <div class="pr-2 min-w-0">
               <span class="block text-sm font-bold">فایل آلبوم</span>
               <span class="block text-[11px] text-neutral-500 truncate" v-text="category.name"></span>
@@ -310,7 +310,7 @@ export default {
   },
   computed: {
     hasMedia() {
-      return !!(this.category && (this.category.video || this.category.document))
+      return !!(this.category && (this.category.video || this.category.document || this.category.aparat_url))
     },
     authenticated() {
       return this.$page.props.authenticated

@@ -246,7 +246,7 @@ export default {
     },
     hasAlbumMedia() {
       const category = this.product && this.product.category
-      return !!(category && (category.video || category.document))
+      return !!(category && (category.video || category.document || category.aparat_url))
     },
   },
   methods: {

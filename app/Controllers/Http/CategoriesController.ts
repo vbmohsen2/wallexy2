@@ -89,6 +89,7 @@ export default class CategoriesController {
       video: path,
       videoName: video.clientName,
       videoSize: video.size,
+      aparatUrl: null,
     }).save()
     await this.removeFile(old)
     return response.ok(category)
@@ -136,6 +137,23 @@ export default class CategoriesController {
       documentSize: null,
       documentType: null,
     }).save()
+    return response.ok(category)
+  }
+
+  public async aparatUrl({request, response}: HttpContextContract) {
+    const category = await Category.findOrFail(request.param('category'))
+    const body = request.body()
+    const url = body.aparat_url
+    const deleteVideo = body.delete_video === true
+    if (!url) {
+      await category.merge({aparatUrl: null}).save()
+      return response.ok(category)
+    }
+    await category.merge({aparatUrl: url}).save()
+    if (deleteVideo && category.video) {
+      await this.removeFile(category.video)
+      await category.merge({video: null, videoName: null, videoSize: null}).save()
+    }
     return response.ok(category)
   }
 

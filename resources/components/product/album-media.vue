@@ -8,9 +8,16 @@
           <span class="text-neutral-800 flex items-center"><icon :name="icons.video" size="20"/></span>
           <span class="pr-2 text-sm font-bold text-neutral-800">ویدیوی آلبوم</span>
         </div>
-        <span v-if="media.video_name" class="text-[11px] text-neutral-500 truncate max-w-[55%] pr-2" v-text="media.video_name"></span>
+        <span v-if="media.aparat_url" class="text-[11px] text-neutral-500 truncate max-w-[55%] pr-2">آپارات</span>
+        <span v-else-if="media.video_name" class="text-[11px] text-neutral-500 truncate max-w-[55%] pr-2" v-text="media.video_name"></span>
       </div>
-      <div class="relative aspect-video bg-black flex items-center justify-center overflow-hidden flex-1">
+      <div v-if="media.aparat_url" class="relative aspect-video bg-black overflow-hidden flex-1">
+        <iframe :src="media.aparat_url"
+                title="آپارات ویدیوی آلبوم"
+                frameborder="0" scrolling="no" allowfullscreen allow="autoplay; fullscreen"
+                class="absolute top-0 left-0 w-full h-full border-0"></iframe>
+      </div>
+      <div v-else class="relative aspect-video bg-black flex items-center justify-center overflow-hidden flex-1">
         <template v-if="!videoLoaded">
           <div class="absolute inset-0 bg-gradient-to-br from-neutral-700 via-neutral-900 to-black"></div>
           <div class="absolute inset-0 opacity-20"
@@ -105,7 +112,7 @@ export default {
   },
   computed: {
     hasVideo() {
-      return !!(this.media && this.media.video)
+      return !!(this.media && (this.media.video || this.media.aparat_url))
     },
     hasDocument() {
       return !!(this.media && this.media.document)
