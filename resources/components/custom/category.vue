@@ -88,6 +88,28 @@
             <input ref="upload" class="transform h-0 w-0" type="file" @change="upload($event)">
           </w>
           <w class="mt-4">
+            <xinput v-model="model.name" :prepend-icon="icons.category" name="نام"/>
+          </w>
+          <w class="mt-4">
+            <xinput v-model="model.price" :name="model.price ? 'قیمت ' + getPrice(model.price) + ' تومان' : 'قیمت'" :prepend-icon="icons.money"/>
+          </w>
+          <w class="mt-4">
+            <xinput v-model="model.parent" :prepend-icon="icons.parent" name="دسته بندی مادر"/>
+          </w>
+          <w class="mt-4">
+            <xinput v-model="model.chip" :append-icon="icons.plus" :prepend-icon="icons.filter" name="فیلتر ها" @append="addChip" @keydown.enter="addChip"/>
+          </w>
+          <w class="py-4">
+            <row>
+              <div v-for="(chip , index) in model.chips" :key="chip.name" class="rounded-full bg-neutral-200 mb-2 ml-3 flex pr-3 pl-1 mb-2">
+                <span class="flex pt-1.5">{{ chip.name }}</span>
+                <btn label="Delete" @click="removeChip(index)">
+                  <icon :name="icons.chipClose" size="20"/>
+                </btn>
+              </div>
+            </row>
+          </w>
+          <w class="mt-4">
             <div class="rounded-xl border border-neutral-200 p-3">
               <div class="flex items-center">
                 <div class="h-10 w-10 rounded-lg bg-neutral-100 text-neutral-700 flex items-center justify-center shrink-0">
@@ -158,28 +180,6 @@
                 <span class="pr-2" v-text="documentUploading ? 'در حال آپلود فایل...' : (model.document ? 'جایگزینی فایل' : 'انتخاب فایل PDF یا ZIP')"></span>
               </button>
             </div>
-          </w>
-          <w class="mt-4">
-            <xinput v-model="model.name" :prepend-icon="icons.category" name="نام"/>
-          </w>
-          <w class="mt-4">
-            <xinput v-model="model.price" :name="model.price ? 'قیمت ' + getPrice(model.price) + ' تومان' : 'قیمت'" :prepend-icon="icons.money"/>
-          </w>
-          <w class="mt-4">
-            <xinput v-model="model.parent" :prepend-icon="icons.parent" name="دسته بندی مادر"/>
-          </w>
-          <w class="mt-4">
-            <xinput v-model="model.chip" :append-icon="icons.plus" :prepend-icon="icons.filter" name="فیلتر ها" @append="addChip" @keydown.enter="addChip"/>
-          </w>
-          <w class="py-4">
-            <row>
-              <div v-for="(chip , index) in model.chips" :key="chip.name" class="rounded-full bg-neutral-200 mb-2 ml-3 flex pr-3 pl-1 mb-2">
-                <span class="flex pt-1.5">{{ chip.name }}</span>
-                <btn label="Delete" @click="removeChip(index)">
-                  <icon :name="icons.chipClose" size="20"/>
-                </btn>
-              </div>
-            </row>
           </w>
         </row>
       </div>
