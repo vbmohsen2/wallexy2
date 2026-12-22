@@ -43,7 +43,7 @@
         "@type": "Product",
         "name": "{{ 'مشخصات و قیمت ' + product.name }}",
         "image": [
-          "{{ product.photos.length === 0 ? 'https://wallexy.ir/logo/logo.svg' : product.photos[0].normal }}"
+          "{{ product.photos.length === 0 ? 'https://wallexy.ir/logo/logo.svg' : product.photos[0].normal }}"{{ product.gallery_cover ? ', "' + product.gallery_cover.large + '"' : '' }}
         ],
         "description": "{{ 'خرید اینترنتی ' + product.name + ' و قیمت انواع ' + product.category.name + ' ' + product.headers[0].values[0].value + ' از فروشگاه آنلاین والکسی. بهترین و با کیفیت ترین محصولات ' + product.category.name + ' ' + product.headers[0].values[0].value + ' در فروشگاه آنلاین والکسی' }}",
         "sku": 68,

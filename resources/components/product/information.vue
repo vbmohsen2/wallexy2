@@ -6,6 +6,22 @@
           <row>
             <w>
               <photo v-if="product.photos.length > 0" :name="product.name" :photos="product.photos"/>
+              <inertia-link v-if="product.gallery_count > 0" :href="galleryPath"
+                            class="group mt-4 flex items-center gap-3 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400">
+                <span class="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-neutral-100">
+                  <img v-if="product.gallery_cover" :src="product.gallery_cover.small"
+                       :alt="product.gallery_cover.alt || product.gallery_cover.name || product.name"
+                       class="h-full w-full object-cover transition duration-500 group-hover:scale-105" width="100" height="100">
+                  <icon v-else :name="icons.photo" class="absolute inset-0 m-auto text-neutral-400" size="26"/>
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-sm font-bold text-neutral-800">گالری تصاویر محصول</span>
+                  <span class="mt-1 block text-xs leading-5 text-neutral-500">
+                    {{ getNumber(product.gallery_count) }} تصویر دیگر از {{ product.name }} را در گالری ببینید
+                  </span>
+                </span>
+                <icon :name="icons.arrow" class="shrink-0 text-neutral-500 transition-transform group-hover:-translate-x-0.5" size="22"/>
+              </inertia-link>
             </w>
           </row>
         </w>
@@ -340,6 +356,7 @@
 <script>
 import {
   mdiChartTimelineVariant,
+  mdiImageMultipleOutline,
   mdiCheckCircleOutline,
   mdiCloseOutline,
   mdiCommentTextOutline,
@@ -402,6 +419,7 @@ export default {
       cleardCount: '',
       icons: {
         arrow: mdiArrowLeft,
+        photo: mdiImageMultipleOutline,
         partner: mdiHandshakeOutline,
         plus: mdiPlus,
         warranty: mdiShieldCheckOutline,
@@ -492,6 +510,9 @@ export default {
     },
     poster() {
       return this.product.type === 'پوستر'
+    },
+    galleryPath() {
+      return '/product/' + this.product.id + '/' + this.product.name.replace(/\s/g, '-') + '/gallery'
     },
     getTime() {
       const product = new Date(this.product.models[0].updated_at)

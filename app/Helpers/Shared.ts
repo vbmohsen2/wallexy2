@@ -1,5 +1,6 @@
 import Category from "App/Models/Category";
-import Product from "App/Models/Product";
+import Product from "App/Models/Product"
+import GalleryPhoto from "App/Models/GalleryPhoto";
 import Database from "@ioc:Adonis/Lucid/Database";
 
 export default class Shared {
@@ -118,6 +119,10 @@ export default class Shared {
         .preload("score", q => q.select('id' ,'score').avg('score as average').groupBy('id'))
         .where("name", slug).firstOrFail();
     const payload = product.serialize()
+    const galleryCount = await GalleryPhoto.query().where('product_id', product.id).count('* as total')
+    const galleryCover = await product.related('gallery').query().orderBy('sort_order').orderBy('id').first()
+    payload.gallery_count = Number(galleryCount[0]?.$extras?.total || 0)
+    payload.gallery_cover = galleryCover ? galleryCover.serialize() : null
     await product.related('views').create({})
     if (payload.codes) {
       const relates = await Product.query().preload("model").preload("photo").whereIn("code", payload.codes.split('.'))

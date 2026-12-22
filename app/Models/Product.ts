@@ -5,6 +5,7 @@ import Photo from "App/Models/Photo";
 import Comment from "App/Models/Comment";
 import Favourite from "App/Models/Favourite";
 
+import GalleryPhoto from "App/Models/GalleryPhoto";
 import Sell from 'App/Models//Sell';
 import {BaseModel, BelongsTo, belongsTo, column, computed, HasMany, hasMany, HasOne, hasOne, ManyToMany, manyToMany} from '@ioc:Adonis/Lucid/Orm'
 import View from "App/Models/View";
@@ -63,6 +64,13 @@ export default class Product extends BaseModel {
 
   @hasOne(() => Photo)
   public photo: HasOne<typeof Photo>
+
+  @hasMany(() => GalleryPhoto, {
+    onQuery(query) {
+      query.orderBy('sort_order').orderBy('id')
+    }
+  })
+  public gallery: HasMany<typeof GalleryPhoto>
 
   @hasMany(() => Comment, {
     onQuery(query) {

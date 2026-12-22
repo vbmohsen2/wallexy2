@@ -22,6 +22,7 @@ Route.group(() => {
 // Slug
 Route.get('blog/post/:id/:slug', 'BlogsController.slug').as('blog.slug')
 Route.get('category/:slug', 'CategoriesController.slug').as('category.slug')
+Route.get('product/:id/:slug/gallery', 'ProductsController.gallery').as('product.gallery')
 Route.get('product/:id/:slug', 'ProductsController.slug').as('product.slug')
 
 // Resource
@@ -37,6 +38,10 @@ Route.post('xproduct/comment/:cid/like', 'ProductsController.like').middleware('
 Route.post('xproduct/:pid/comment', 'ProductsController.comment').middleware('auth').as('product.comment')
 Route.post('xproduct/:pid/favourite', 'ProductsController.favourite').middleware('auth').as('product.favourite')
 Route.post('xproduct/:pid/photos', 'ProductsController.photos').middleware('auth').middleware('admin').as('product.photos')
+Route.post('xproduct/:pid/gallery', 'ProductsController.galleryUpload').middleware('auth').middleware('admin').as('product.gallery.upload')
+Route.put('xproduct/:pid/gallery/order', 'ProductsController.galleryOrder').middleware('auth').middleware('admin').as('product.gallery.order')
+Route.put('xproduct/:pid/gallery/:id', 'ProductsController.galleryUpdate').middleware('auth').middleware('admin').as('product.gallery.update')
+Route.delete('xproduct/:pid/gallery/:id', 'ProductsController.galleryDelete').middleware('auth').middleware('admin').as('product.gallery.delete')
 Route.post('xproduct/:pid/video', 'ProductsController.video').middleware('auth').middleware('admin').as('product.video')
 Route.delete('xproduct/:pid/video', 'ProductsController.destroyVideo').middleware('auth').middleware('admin').as('product.video.destroy')
 Route.post('xproduct/:pid/document', 'ProductsController.document').middleware('auth').middleware('admin').as('product.document')

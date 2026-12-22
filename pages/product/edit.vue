@@ -90,6 +90,65 @@
       </w>
     </row>
     <row class="mt-12 px-2">
+      <h2 class="pt-0.5 text-lg">گالری تصاویر</h2>
+      <span class="pr-2 pt-1 text-xs text-neutral-500">تصاویر گالری در صفحه اختصاصی گالری محصول نمایش داده می‌شوند.</span>
+    </row>
+    <row class="px-2 mt-4">
+      <w>
+        <div v-if="gallery.length > 0" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div v-for="(photo, index) in gallery" :key="photo.id"
+               class="rounded-xl border border-neutral-200 bg-white p-3 transition"
+               :class="{'ring-2 ring-neutral-300': dragIndex === index}"
+               @dragover.prevent="onGalleryDragOver(index)"
+               @drop.prevent="onGalleryDrop">
+            <div class="flex gap-3">
+              <div class="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
+                <img :src="photo.normal" :alt="photo.alt || photo.name" class="h-full w-full object-cover">
+                <span class="absolute right-1 top-1 cursor-grab rounded bg-black/50 p-1 text-white" draggable="true"
+                      title="جابجایی" @dragstart="onGalleryDragStart(index, $event)" @dragend="onGalleryDragEnd">
+                  <icon :name="icons.drag" size="14"/>
+                </span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <input v-model="photo.name" class="w-full rounded-lg border border-neutral-200 px-2 py-1.5 text-xs outline-none focus:border-neutral-400"
+                       placeholder="نام تصویر" aria-label="نام تصویر" @blur="saveGalleryMeta(photo)">
+                <input v-model="photo.alt" class="mt-2 w-full rounded-lg border border-neutral-200 px-2 py-1.5 text-xs outline-none focus:border-neutral-400"
+                       placeholder="متن جایگزین (alt)" aria-label="متن جایگزین تصویر" @blur="saveGalleryMeta(photo)">
+                <span v-if="photo._saving" class="mt-1 block text-[10px] text-neutral-400">در حال ذخیره...</span>
+                <span v-else-if="photo._saved" class="mt-1 block text-[10px] text-emerald-600">ذخیره شد</span>
+              </div>
+              <div class="flex shrink-0 flex-col items-center gap-1">
+                <button type="button" class="h-7 w-7 rounded-lg text-neutral-600 hover:bg-neutral-100 transition disabled:opacity-30"
+                        :disabled="index === 0" aria-label="انتقال به قبل" @click="moveGallery(index, -1)">
+                  <icon :name="icons.up" size="16"/>
+                </button>
+                <button type="button" class="h-7 w-7 rounded-lg text-neutral-600 hover:bg-neutral-100 transition disabled:opacity-30"
+                        :disabled="index === gallery.length - 1" aria-label="انتقال به بعد" @click="moveGallery(index, 1)">
+                  <icon :name="icons.down" size="16"/>
+                </button>
+                <button type="button" class="h-7 w-7 rounded-lg text-rose-600 hover:bg-rose-50 transition"
+                        aria-label="حذف تصویر گالری" @click="deleteGalleryPhoto(photo, index)">
+                  <icon :name="icons.deleteMedia" size="16"/>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p v-else class="rounded-xl border border-dashed border-neutral-200 px-4 py-5 text-center text-xs text-neutral-500">
+          هنوز تصویری به گالری این محصول اضافه نشده است.
+        </p>
+        <div class="mt-4">
+          <gallery-uploader v-model="galleryFiles" :uploading="galleryUploading"/>
+        </div>
+        <button v-if="galleryFiles.length > 0" type="button"
+                class="mt-3 w-full rounded-lg bg-neutral-900 py-2.5 text-sm text-white flex items-center justify-center hover:bg-neutral-800 transition disabled:opacity-50"
+                :disabled="galleryUploading" @click="uploadGalleryFiles">
+          <icon :name="galleryUploading ? icons.loading : icons.upload" :class="{'animate-spin': galleryUploading}" size="18"/>
+          <span class="pr-2" v-text="galleryUploading ? 'در حال آپلود تصاویر...' : 'آپلود تصاویر به گالری'"></span>
+        </button>
+      </w>
+    </row>
+    <row class="mt-12 px-2">
       <h2 class="pt-0.5 text-lg">ویدیو و فایل محصول</h2>
     </row>
     <row class="px-2">
@@ -227,13 +286,20 @@
 import {
   mdiPlusBoxOutline, mdiMinusBoxOutline, mdiCloseCircle,
   mdiVideo, mdiUpload, mdiLoading, mdiTrashCanOutline,
-  mdiFilePdfBox, mdiFolderZipOutline, mdiFileDocumentOutline
+  mdiFilePdfBox, mdiFolderZipOutline, mdiFileDocumentOutline,
+  mdiDrag, mdiArrowUpBold, mdiArrowDownBold
 } from '@mdi/js'
+import GalleryUploader from '@/components/admin/gallery-uploader'
 
 export default {
+  components: {GalleryUploader},
   data() {
     return {
       files: [],
+      gallery: this.$page.props.product.gallery || [],
+      galleryFiles: [],
+      galleryUploading: false,
+      dragIndex: null,
       videoUploading: false,
       videoDeleting: false,
       documentUploading: false,
@@ -261,6 +327,9 @@ export default {
         filePdf: mdiFilePdfBox,
         fileZip: mdiFolderZipOutline,
         file: mdiFileDocumentOutline,
+        drag: mdiDrag,
+        up: mdiArrowUpBold,
+        down: mdiArrowDownBold,
       }
     }
   },
@@ -560,6 +629,94 @@ export default {
     clearFiles() {
       this.files = []
       this.$refs.imgs.innerHTML = ''
+    },
+    uploadGalleryFiles() {
+      if (this.galleryFiles.length === 0 || this.galleryUploading) return
+      this.galleryUploading = true
+      if (window.progress) window.progress.start()
+      const form = new FormData()
+      this.galleryFiles.forEach(item => {
+        form.append('images[]', item.file)
+        form.append('names[]', item.name)
+        form.append('alts[]', item.alt)
+      })
+      this.axios.post('/xproduct/' + this.product.id + '/gallery', form)
+        .then(res => {
+          this.gallery = res.data
+          this.galleryFiles.forEach(item => item.url && URL.revokeObjectURL(item.url))
+          this.galleryFiles = []
+          this.$store.dispatch('alerts/update', {message: 'تصاویر گالری با موفقیت آپلود شد.', type: 'success'})
+        }).catch(err => {
+          this.$store.dispatch('alerts/update', {message: this.errorMessage(err, 'آپلود تصاویر گالری با خطا مواجه شد.'), type: 'error'})
+        }).finally(() => {
+          this.galleryUploading = false
+          if (window.progress) window.progress.done()
+        })
+    },
+    saveGalleryMeta(photo) {
+      if (photo._saving) return
+      const name = (photo.name || '').trim()
+      const alt = (photo.alt || '').trim()
+      if (!name && !alt) return
+      photo._saving = true
+      photo._saved = false
+      this.axios.put('/xproduct/' + this.product.id + '/gallery/' + photo.id, {name, alt})
+        .then(res => {
+          photo.name = res.data.name
+          photo.alt = res.data.alt
+          photo._saved = true
+          setTimeout(() => { photo._saved = false }, 1800)
+        }).catch(err => {
+          this.$store.dispatch('alerts/update', {message: this.errorMessage(err, 'ذخیره اطلاعات تصویر گالری با خطا مواجه شد.'), type: 'error'})
+        }).finally(() => {
+          photo._saving = false
+        })
+    },
+    deleteGalleryPhoto(photo, index) {
+      this.axios.delete('/xproduct/' + this.product.id + '/gallery/' + photo.id)
+        .then(() => {
+          this.gallery.splice(index, 1)
+          this.$store.dispatch('alerts/update', {message: 'تصویر از گالری حذف شد.', type: 'success'})
+        }).catch(err => {
+          this.$store.dispatch('alerts/update', {message: this.errorMessage(err, 'حذف تصویر گالری با خطا مواجه شد.'), type: 'error'})
+        })
+    },
+    moveGallery(index, direction) {
+      const target = index + direction
+      if (target < 0 || target >= this.gallery.length) return
+      const list = [...this.gallery]
+      const item = list.splice(index, 1)[0]
+      list.splice(target, 0, item)
+      this.gallery = list
+      this.saveGalleryOrder()
+    },
+    saveGalleryOrder() {
+      const ids = this.gallery.map(photo => photo.id)
+      this.axios.put('/xproduct/' + this.product.id + '/gallery/order', {ids})
+        .catch(err => {
+          this.$store.dispatch('alerts/update', {message: this.errorMessage(err, 'ذخیره ترتیب تصاویر گالری با خطا مواجه شد.'), type: 'error'})
+        })
+    },
+    onGalleryDragStart(index, event) {
+      this.dragIndex = index
+      event.dataTransfer.effectAllowed = 'move'
+      event.dataTransfer.setData('text/plain', String(index))
+    },
+    onGalleryDragOver(index) {
+      if (this.dragIndex === null || this.dragIndex === index) return
+      const list = [...this.gallery]
+      const item = list.splice(this.dragIndex, 1)[0]
+      list.splice(index, 0, item)
+      this.gallery = list
+      this.dragIndex = index
+    },
+    onGalleryDrop() {
+      if (this.dragIndex === null) return
+      this.dragIndex = null
+      this.saveGalleryOrder()
+    },
+    onGalleryDragEnd() {
+      this.dragIndex = null
     },
     deletePhoto(id, index) {
       this.axios.delete('/xproduct/' + this.product.id + '/photos/' + id)

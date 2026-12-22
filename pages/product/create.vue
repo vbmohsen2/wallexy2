@@ -82,6 +82,15 @@
       </w>
     </row>
     <row class="mt-12 px-2">
+      <h2 class="pt-0.5 text-lg">گالری تصاویر</h2>
+      <span class="pr-2 pt-1 text-xs text-neutral-500">تصاویر گالری در صفحه اختصاصی گالری محصول نمایش داده می‌شوند.</span>
+    </row>
+    <row class="px-2 mt-4">
+      <w>
+        <gallery-uploader v-model="galleryFiles" :uploading="galleryUploading"/>
+      </w>
+    </row>
+    <row class="mt-12 px-2">
       <h2 class="pt-0.5 text-lg">ویدیو و فایل محصول</h2>
     </row>
     <row class="px-2">
@@ -221,10 +230,14 @@ import {
   mdiVideo, mdiUpload, mdiTrashCanOutline,
   mdiFilePdfBox, mdiFolderZipOutline, mdiFileDocumentOutline
 } from '@mdi/js'
+import GalleryUploader from '@/components/admin/gallery-uploader'
 
 export default {
+  components: {GalleryUploader},
   data() {
     return {
+      galleryFiles: [],
+      galleryUploading: false,
       productName: '',
       productType: '',
       productCode: '',
@@ -485,6 +498,19 @@ export default {
         if (res.status === 201) {
           try {
             await this.axios.post('/xproduct/' + res.data.id + '/' + 'photos', photos)
+            if (this.galleryFiles.length > 0) {
+              this.galleryUploading = true
+              const galleryForm = new FormData()
+              this.galleryFiles.forEach(item => {
+                galleryForm.append('images[]', item.file)
+                galleryForm.append('names[]', item.name)
+                galleryForm.append('alts[]', item.alt)
+              })
+              await this.axios.post('/xproduct/' + res.data.id + '/gallery', galleryForm)
+              this.galleryUploading = false
+              this.galleryFiles.forEach(item => item.url && URL.revokeObjectURL(item.url))
+              this.galleryFiles = []
+            }
             if (this.media.videoFile) {
               const videoForm = new FormData()
               videoForm.append('video', this.media.videoFile)
@@ -508,6 +534,7 @@ export default {
             window.progress.done()
             window.open('/product/' + res.data.id + '/' + res.data.name.toString().replace(/\s/g, '-'), '_newtab')
           } catch (e) {
+            this.galleryUploading = false
             window.progress.done()
             this.axios.delete('/xproduct/' + res.data.id)
             this.$store.dispatch('alerts/update', {message: 'لطفا بعدا تلاش کنید.', type: 'error'})
