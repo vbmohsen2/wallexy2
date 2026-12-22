@@ -38,7 +38,7 @@
           </expand>
           <expand>
             <div v-if="hasAlbumMedia" v-show="tab === 4" class="p-4 pt-6">
-              <album-media :media="product.category"/>
+              <album-media :media="albumMedia"/>
             </div>
           </expand>
           <expand>
@@ -244,9 +244,15 @@ export default {
     administrator() {
       return this.authenticated && this.$page.props.user && this.$page.props.user.type > 0
     },
+    albumMedia() {
+      const product = this.product
+      const category = product && product.category
+      const hasProductMedia = !!(product && (product.video || product.document || product.aparat_url))
+      if (hasProductMedia) return product
+      return category || null
+    },
     hasAlbumMedia() {
-      const category = this.product && this.product.category
-      return !!(category && (category.video || category.document || category.aparat_url))
+      return !!this.albumMedia
     },
   },
   methods: {

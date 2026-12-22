@@ -81,14 +81,146 @@
         <input ref="upload" class="transform h-0 w-0" multiple type="file" @change="upload($event)">
       </w>
     </row>
+    <row class="mt-12 px-2">
+      <h2 class="pt-0.5 text-lg">ویدیو و فایل محصول</h2>
+    </row>
+    <row class="px-2">
+      <w class="mt-4">
+        <div class="rounded-xl border border-neutral-200 p-3">
+          <div class="flex items-center">
+            <div class="h-10 w-10 rounded-lg bg-neutral-100 text-neutral-700 flex items-center justify-center shrink-0">
+              <icon :name="icons.video" size="22"/>
+            </div>
+            <div class="pr-3 min-w-0 flex-1">
+              <span class="block text-sm font-bold">ویدیوی آلبوم</span>
+              <span class="block text-[11px] text-neutral-500 mt-0.5">حداکثر ۲۰۰ مگابایت • mp4, webm, ogg</span>
+            </div>
+          </div>
+          <div v-if="media.video" class="mt-3 rounded-lg bg-neutral-100 px-3 py-2.5">
+            <div class="flex items-center">
+              <div class="min-w-0 flex-1">
+                <span class="block text-xs text-neutral-800 truncate" v-text="media.video_name || 'ویدیوی آلبوم'"></span>
+                <span v-if="media.video_size" class="block text-[11px] text-neutral-500 mt-1" v-text="formatSize(media.video_size)"></span>
+              </div>
+              <button type="button" class="mr-2 shrink-0 rounded-lg p-2 text-rose-600 hover:bg-rose-50 transition disabled:opacity-40"
+                      :disabled="videoUploading" aria-label="حذف ویدیو" @click="deleteVideo">
+                <icon :name="icons.deleteMedia" size="18"/>
+              </button>
+            </div>
+            <button type="button" class="mt-2 text-[11px] text-neutral-600 hover:text-neutral-900 underline underline-offset-2"
+                    @click="openVideo" :disabled="videoUploading">
+              مشاهده فایل فعلی
+            </button>
+          </div>
+          <input ref="videoInput" class="hidden" type="file" accept="video/mp4,video/webm,video/ogg,.mp4,.webm,.ogg" @change="uploadVideo($event)">
+          <button type="button"
+                  class="mt-3 w-full rounded-lg border border-neutral-300 py-2.5 text-sm flex items-center justify-center hover:bg-neutral-100 transition transform active:scale-[0.99] disabled:opacity-50 disabled:cursor-wait"
+                  :disabled="videoUploading" @click="chooseVideo">
+            <icon :name="icons.upload" size="18"/>
+            <span class="pr-2" v-text="media.video ? 'جایگزینی ویدیو' : 'انتخاب ویدیو'"></span>
+          </button>
+        </div>
+      </w>
+      <w class="mt-3">
+        <div class="rounded-xl border border-neutral-200 p-3">
+          <div class="flex items-center">
+            <div class="h-10 w-10 rounded-lg bg-neutral-100 text-neutral-700 flex items-center justify-center shrink-0">
+              <icon :name="documentMediaIcon" size="22"/>
+            </div>
+            <div class="pr-3 min-w-0 flex-1">
+              <span class="block text-sm font-bold">فایل PDF یا ZIP آلبوم</span>
+              <span class="block text-[11px] text-neutral-500 mt-0.5">حداکثر ۵۰ مگابایت • pdf, zip</span>
+            </div>
+          </div>
+          <div v-if="media.document" class="mt-3 rounded-lg bg-neutral-100 px-3 py-2.5">
+            <div class="flex items-center">
+              <div class="min-w-0 flex-1">
+                <span class="block text-xs text-neutral-800 truncate" v-text="media.document_name || 'فایل آلبوم'"></span>
+                <span class="block text-[11px] text-neutral-500 mt-1" v-text="documentMetaText"></span>
+              </div>
+              <button type="button" class="mr-2 shrink-0 rounded-lg p-2 text-rose-600 hover:bg-rose-50 transition disabled:opacity-40"
+                      :disabled="documentUploading" aria-label="حذف فایل" @click="deleteDocument">
+                <icon :name="icons.deleteMedia" size="18"/>
+              </button>
+            </div>
+            <a :href="media.document" target="_blank" rel="noopener"
+               class="mt-2 inline-block text-[11px] text-neutral-600 hover:text-neutral-900 underline underline-offset-2">
+              مشاهده فایل فعلی
+            </a>
+          </div>
+          <input ref="documentInput" class="hidden" type="file" accept=".pdf,.zip,application/pdf,application/zip" @change="uploadDocument($event)">
+          <button type="button"
+                  class="mt-3 w-full rounded-lg border border-neutral-300 py-2.5 text-sm flex items-center justify-center hover:bg-neutral-100 transition transform active:scale-[0.99] disabled:opacity-50 disabled:cursor-wait"
+                  :disabled="documentUploading" @click="chooseDocument">
+            <icon :name="icons.upload" size="18"/>
+            <span class="pr-2" v-text="media.document ? 'جایگزینی فایل' : 'انتخاب فایل PDF یا ZIP'"></span>
+          </button>
+        </div>
+      </w>
+      <w class="mt-3">
+        <div class="rounded-xl border border-neutral-200 p-3">
+          <div class="flex items-center">
+            <div class="h-10 w-10 rounded-lg bg-neutral-100 text-neutral-700 flex items-center justify-center shrink-0">
+              <icon :name="icons.video" size="22"/>
+            </div>
+            <div class="pr-3 min-w-0 flex-1">
+              <span class="block text-sm font-bold">ویدیوی آپارات</span>
+              <span class="block text-[11px] text-neutral-500 mt-0.5">لینک یا hash ویدیو در آپارات</span>
+            </div>
+          </div>
+          <div v-if="media.aparat_url" class="mt-3 rounded-lg bg-neutral-100 px-3 py-2.5">
+            <div class="flex items-center">
+              <div class="min-w-0 flex-1">
+                <span class="block text-xs text-neutral-800 truncate" v-text="media.aparat_url"></span>
+              </div>
+              <button type="button" class="mr-2 shrink-0 rounded-lg p-2 text-rose-600 hover:bg-rose-50 transition disabled:opacity-40"
+                      :disabled="aparatDeleting" aria-label="حذف لینک آپارات" @click="deleteAparatUrl">
+                <icon :name="icons.deleteMedia" size="18"/>
+              </button>
+            </div>
+          </div>
+          <w class="mt-3">
+            <xinput v-model="media.aparat_url" :prepend-icon="icons.video" name="لینک آپارات"/>
+          </w>
+          <button type="button"
+                  class="mt-3 w-full rounded-lg border border-neutral-300 py-2.5 text-sm flex items-center justify-center hover:bg-neutral-100 transition transform active:scale-[0.99] disabled:opacity-50 disabled:cursor-wait"
+                  :disabled="aparatSaving" @click="saveAparatUrl">
+            <icon :name="icons.upload" size="18"/>
+            <span class="pr-2" v-text="media.aparat_url ? 'جایگزینی ویدیو' : 'لینک ویدیوی آپارات'"></span>
+          </button>
+        </div>
+      </w>
+    </row>
     <btn class="mb-5 border-neutral-300 rounded-full border mt-3 mx-2" @click.native="makeProduct">ایجاد محصول</btn>
   </container>
+  <xdialog v-model="aparatConfirmDialogModel">
+    <div class="rounded-xl bg-white overflow-hidden max-w-screen-xs w-full">
+      <row class="px-3 py-4 special">
+        <div class="w-full">
+          <span>با ذخیره لینک آپارات، ویدیوی آپلود شده فعلی حذف می‌شود.</span>
+          <span class="mr-1" v-text="productName"></span>
+        </div>
+      </row>
+      <row class="py-3 px-2">
+        <btn @click="keepVideo">
+          نگه داشتن ویدیو
+        </btn>
+        <btn @click="deleteVideoAndSaveAparat">
+          حذف ویدیو و ذخیره لینک
+        </btn>
+      </row>
+    </div>
+  </xdialog>
   <inertia-head>
     <title>ایجاد محصول</title>
   </inertia-head>
 </template>
 <script>
-import {mdiPlusBoxOutline, mdiMinusBoxOutline} from '@mdi/js'
+import {
+  mdiPlusBoxOutline, mdiMinusBoxOutline,
+  mdiVideo, mdiUpload, mdiTrashCanOutline,
+  mdiFilePdfBox, mdiFolderZipOutline, mdiFileDocumentOutline
+} from '@mdi/js'
 
 export default {
   data() {
@@ -111,9 +243,33 @@ export default {
       ],
       models: [{name: '', price: '', count: '', percent: '0'}],
       files: [],
+      videoUploading: false,
+      documentUploading: false,
+      aparatSaving: false,
+      aparatDeleting: false,
+      aparatConfirmDialogModel: false,
+      pendingAparatUrl: null,
+      media: {
+        video: null,
+        videoFile: null,
+        video_name: null,
+        video_size: null,
+        document: null,
+        documentFile: null,
+        document_name: null,
+        document_size: null,
+        document_type: null,
+        aparat_url: null
+      },
       icons: {
         plus: mdiPlusBoxOutline,
-        minus: mdiMinusBoxOutline
+        minus: mdiMinusBoxOutline,
+        video: mdiVideo,
+        upload: mdiUpload,
+        deleteMedia: mdiTrashCanOutline,
+        filePdf: mdiFilePdfBox,
+        fileZip: mdiFolderZipOutline,
+        file: mdiFileDocumentOutline,
       }
     }
   },
@@ -146,6 +302,160 @@ export default {
       if (data === 0) return
       this.headers[header].values.splice(data, 1)
     },
+    formatSize(size) {
+      const value = Number(size)
+      if (!value) return ''
+      if (value >= 1024 * 1024) {
+        const mb = value / (1024 * 1024)
+        return this.getNumber(mb >= 10 ? Math.round(mb) : mb.toFixed(1).replace(/\.0$/, '')) + ' مگابایت'
+      }
+      if (value >= 1024) return this.getNumber(Math.round(value / 1024)) + ' کیلوبایت'
+      return this.getNumber(value) + ' بایت'
+    },
+    revokeMediaUrl(key) {
+      if (this.media[key] && this.media[key].startsWith('blob:')) {
+        URL.revokeObjectURL(this.media[key])
+      }
+    },
+    chooseVideo() {
+      if (this.videoUploading) return
+      this.$refs.videoInput.click()
+    },
+    uploadVideo(ev) {
+      const file = ev.target.files[0]
+      ev.target.value = ''
+      if (!file) return
+      const ext = file.name.split('.').pop().toLowerCase()
+      if (!['mp4', 'webm', 'ogg'].includes(ext)) {
+        return this.$store.dispatch('alerts/update', {message: 'فرمت فایل ویدیویی مجاز نیست. فرمت‌های مجاز: mp4, webm, ogg', type: 'error'})
+      }
+      if (file.size > 200 * 1024 * 1024) {
+        return this.$store.dispatch('alerts/update', {message: 'حجم فایل ویدیویی نباید بیشتر از ۲۰۰ مگابایت باشد.', type: 'error'})
+      }
+      this.revokeMediaUrl('video')
+      this.media.videoFile = file
+      this.media.video_name = file.name
+      this.media.video_size = file.size
+      this.media.video = URL.createObjectURL(file)
+      this.media.aparat_url = null
+      this.$store.dispatch('alerts/update', {message: 'ویدیوی آلبوم انتخاب شد و همراه محصول ذخیره می‌شود.', type: 'success'})
+    },
+    deleteVideo() {
+      this.revokeMediaUrl('video')
+      this.media.videoFile = null
+      this.media.video = null
+      this.media.video_name = null
+      this.media.video_size = null
+      this.$store.dispatch('alerts/update', {message: 'ویدیوی انتخاب‌شده حذف شد.', type: 'success'})
+    },
+    openVideo() {
+      if (this.media.video) window.open(this.media.video, '_blank', 'noopener')
+    },
+    chooseDocument() {
+      if (this.documentUploading) return
+      this.$refs.documentInput.click()
+    },
+    uploadDocument(ev) {
+      const file = ev.target.files[0]
+      ev.target.value = ''
+      if (!file) return
+      const ext = file.name.split('.').pop().toLowerCase()
+      if (!['pdf', 'zip'].includes(ext)) {
+        return this.$store.dispatch('alerts/update', {message: 'فرمت فایل مجاز نیست. فرمت‌های مجاز: pdf, zip', type: 'error'})
+      }
+      if (file.size > 50 * 1024 * 1024) {
+        return this.$store.dispatch('alerts/update', {message: 'حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.', type: 'error'})
+      }
+      this.revokeMediaUrl('document')
+      this.media.documentFile = file
+      this.media.document_name = file.name
+      this.media.document_size = file.size
+      this.media.document_type = ext
+      this.media.document = URL.createObjectURL(file)
+      this.$store.dispatch('alerts/update', {message: 'فایل آلبوم انتخاب شد و همراه محصول ذخیره می‌شود.', type: 'success'})
+    },
+    deleteDocument() {
+      this.revokeMediaUrl('document')
+      this.media.documentFile = null
+      this.media.document = null
+      this.media.document_name = null
+      this.media.document_size = null
+      this.media.document_type = null
+      this.$store.dispatch('alerts/update', {message: 'فایل انتخاب‌شده حذف شد.', type: 'success'})
+    },
+    parseAparatUrl(raw) {
+      const url = (raw || '').trim()
+      if (!url) return ''
+      if (url.includes('/video/video/embed/videohash/') || url.includes('/video/embed/videohash/') || url.includes('vt/frame')) {
+        return url
+      }
+      let hash = ''
+      const patterns = [
+        /\/v\/([^\/?\s]+)/i,
+        /\/video\/([^\/?\s]+)/i,
+        /\/videohash\/([^\/?\s]+)/i,
+        /\/([^\/?\s]+)\/?$/i
+      ]
+      for (const p of patterns) {
+        const match = url.match(p)
+        if (match && match[1]) {
+          hash = match[1]
+          break
+        }
+      }
+      if (!hash && /^[a-zA-Z0-9_-]+$/.test(url)) hash = url
+      if (!hash) return url
+      return 'https://www.aparat.com/video/video/embed/videohash/' + hash + '/vt/frame?titleShow=true'
+    },
+    saveAparatUrl() {
+      const parsed = this.parseAparatUrl(this.media.aparat_url)
+      if (!parsed) {
+        return this.$store.dispatch('alerts/update', {message: 'لینک یا hash ویدیوی آپارات را وارد کنید.', type: 'warning'})
+      }
+      if (this.media.videoFile) {
+        this.pendingAparatUrl = parsed
+        this.aparatConfirmDialogModel = true
+        return
+      }
+      this.media.aparat_url = parsed
+      this.$store.dispatch('alerts/update', {message: 'لینک ویدیوی آپارات ثبت شد و همراه محصول ذخیره می‌شود.', type: 'success'})
+    },
+    deleteAparatUrl() {
+      this.media.aparat_url = null
+      this.$store.dispatch('alerts/update', {message: 'لینک ویدیوی آپارات حذف شد.', type: 'success'})
+    },
+    deleteVideoAndSaveAparat() {
+      this.aparatConfirmDialogModel = false
+      const parsed = this.pendingAparatUrl || this.parseAparatUrl(this.media.aparat_url)
+      this.revokeMediaUrl('video')
+      this.media.videoFile = null
+      this.media.video = null
+      this.media.video_name = null
+      this.media.video_size = null
+      this.media.aparat_url = parsed
+      this.pendingAparatUrl = null
+      this.$store.dispatch('alerts/update', {message: 'ویدیوی انتخاب‌شده حذف و لینک ویدیوی آپارات جایگزین شد.', type: 'success'})
+    },
+    keepVideo() {
+      this.aparatConfirmDialogModel = false
+      this.pendingAparatUrl = null
+      this.$store.dispatch('alerts/update', {message: 'ویدیوی آپلودی نگه داشته شد.', type: 'warning'})
+    },
+    resetMedia() {
+      this.revokeMediaUrl('video')
+      this.revokeMediaUrl('document')
+      this.media.video = null
+      this.media.videoFile = null
+      this.media.video_name = null
+      this.media.video_size = null
+      this.media.document = null
+      this.media.documentFile = null
+      this.media.document_name = null
+      this.media.document_size = null
+      this.media.document_type = null
+      this.media.aparat_url = null
+      this.pendingAparatUrl = null
+    },
     makeProduct() {
       if (this.productName === '')
         return this.$store.dispatch('alerts/update', {message: 'فیلد نام نباید خالی باشد.', type: 'error'})
@@ -171,23 +481,37 @@ export default {
         name: this.productName.trim(),
         normalized: this.productName.replace(/آ/g, 'ا'),
         features: this.features.filter(el => el.value !== '').map(filter => filter.value),
-      }).then(res => {
+      }).then(async res => {
         if (res.status === 201) {
-          this.axios.post('/xproduct/' + res.data.id + '/' + 'photos', photos)
-            .then(() => {
-              this.productCode = ''
-              this.models = [{model: '', price: '', count: '1000', percent: '0'}]
-              this.features = [{value: ''}, {value: ''}, {value: ''}]
-              this.headers.forEach(header => {
-                header.values.forEach(data => data.value = '')
-              })
-              window.progress.done()
-              window.open('/product/' + res.data.id + '/' + res.data.name.toString().replace(/\s/g, '-'), '_newtab')
-            }).catch(() => {
+          try {
+            await this.axios.post('/xproduct/' + res.data.id + '/' + 'photos', photos)
+            if (this.media.videoFile) {
+              const videoForm = new FormData()
+              videoForm.append('video', this.media.videoFile)
+              await this.axios.post('/xproduct/' + res.data.id + '/video', videoForm)
+            }
+            if (this.media.documentFile) {
+              const documentForm = new FormData()
+              documentForm.append('document', this.media.documentFile)
+              await this.axios.post('/xproduct/' + res.data.id + '/document', documentForm)
+            }
+            if (this.media.aparat_url) {
+              await this.axios.put('/xproduct/' + res.data.id + '/aparat-url', {aparat_url: this.media.aparat_url, delete_video: false})
+            }
+            this.productCode = ''
+            this.models = [{model: '', price: '', count: '1000', percent: '0'}]
+            this.features = [{value: ''}, {value: ''}, {value: ''}]
+            this.headers.forEach(header => {
+              header.values.forEach(data => data.value = '')
+            })
+            this.resetMedia()
+            window.progress.done()
+            window.open('/product/' + res.data.id + '/' + res.data.name.toString().replace(/\s/g, '-'), '_newtab')
+          } catch (e) {
             window.progress.done()
             this.axios.delete('/xproduct/' + res.data.id)
             this.$store.dispatch('alerts/update', {message: 'لطفا بعدا تلاش کنید.', type: 'error'})
-          })
+          }
         }
       }).catch(err => {
         window.progress.done()
@@ -224,6 +548,19 @@ export default {
     }
   },
   computed: {
+    documentMediaIcon() {
+      const type = (this.media.document_type || '').toString().toLowerCase()
+      if (type === 'pdf') return this.icons.filePdf
+      if (type === 'zip') return this.icons.fileZip
+      return this.icons.file
+    },
+    documentMetaText() {
+      const parts = []
+      const size = this.formatSize(this.media.document_size)
+      if (size) parts.push(size)
+      if (this.media.document_type) parts.push(this.media.document_type.toString().toUpperCase())
+      return parts.join(' • ')
+    },
     price() {
       const calculate = Math.min(...this.models.map(model => model.price * (100 - model.percent) / 100))
       return Math.round(calculate / 1000) * 1000

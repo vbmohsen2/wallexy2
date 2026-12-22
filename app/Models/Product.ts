@@ -6,7 +6,7 @@ import Comment from "App/Models/Comment";
 import Favourite from "App/Models/Favourite";
 
 import Sell from 'App/Models//Sell';
-import {BaseModel, BelongsTo, belongsTo, column, HasMany, hasMany, HasOne, hasOne, ManyToMany, manyToMany} from '@ioc:Adonis/Lucid/Orm'
+import {BaseModel, BelongsTo, belongsTo, column, computed, HasMany, hasMany, HasOne, hasOne, ManyToMany, manyToMany} from '@ioc:Adonis/Lucid/Orm'
 import View from "App/Models/View";
 
 export default class Product extends BaseModel {
@@ -98,6 +98,40 @@ export default class Product extends BaseModel {
     consume: (value: string) => JSON.parse(value)
   })
   public headers: Array<object>
+
+  @column({serializeAs: null})
+  public video: string | null
+
+  @column({serializeAs: 'aparat_url'})
+  public aparatUrl: string | null
+
+  @column()
+  public videoName: string | null
+
+  @column()
+  public videoSize: number | null
+
+  @column({serializeAs: null})
+  public document: string | null
+
+  @column()
+  public documentName: string | null
+
+  @column()
+  public documentSize: number | null
+
+  @column()
+  public documentType: string | null
+
+  @computed({serializeAs: 'video'})
+  public get videoUrl() {
+    return this.video ? 'https://static.wallexy.ir' + this.video : null
+  }
+
+  @computed({serializeAs: 'document'})
+  public get documentUrl() {
+    return this.document ? 'https://static.wallexy.ir' + this.document : null
+  }
 
   @column()
   public filters: string

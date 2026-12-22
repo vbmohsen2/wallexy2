@@ -72,6 +72,8 @@ export default class ProductsController {
     const product = await Product.findOrFail(request.param("id"))
     await product.related("categories").sync([])
     await product.load('photos')
+    await this.removeFile(product.video)
+    await this.removeFile(product.document)
     await Promise.all(product.photos.map(async photo => {
       await Drive.delete(FileSystem.PATH + photo.path + photo.orginal)
       await Drive.delete(FileSystem.PATH + photo.path + photo.small)
@@ -244,6 +246,105 @@ export default class ProductsController {
     await Drive.delete(FileSystem.PATH + product.photo.path + product.photo.large)
     await product.related("photos").query().where("id", request.param("id")).delete()
     return response.ok(true)
+  }
+
+  public async video({request, response}: HttpContextContract) {
+    const product = await Product.findOrFail(request.param('pid'))
+    const video = request.file('video', {
+      size: '200mb',
+      extnames: ['mp4', 'webm', 'ogg'],
+    })
+    if (!video) return response.unprocessableEntity({message: 'فایل ویدیویی انتخاب نشده است.'})
+    if (!video.isValid) {
+      const error = video.errors[0]
+      const message = error.type === 'size'
+        ? 'حجم فایل ویدیویی نباید بیشتر از ۲۰۰ مگابایت باشد.'
+        : 'فرمت فایل ویدیویی مجاز نیست. فرمت‌های مجاز: mp4, webm, ogg'
+      return response.unprocessableEntity({message})
+    }
+    const old = product.video
+    const path = await this.upload(video, 'products/media/' + FileSystem.getDate())
+    await product.merge({
+      video: path,
+      videoName: video.clientName,
+      videoSize: video.size,
+      aparatUrl: null,
+    }).save()
+    await this.removeFile(old)
+    return response.ok(product)
+  }
+
+  public async destroyVideo({request, response}: HttpContextContract) {
+    const product = await Product.findOrFail(request.param('pid'))
+    await this.removeFile(product.video)
+    await product.merge({video: null, videoName: null, videoSize: null}).save()
+    return response.ok(product)
+  }
+
+  public async document({request, response}: HttpContextContract) {
+    const product = await Product.findOrFail(request.param('pid'))
+    const document = request.file('document', {
+      size: '50mb',
+      extnames: ['pdf', 'zip'],
+    })
+    if (!document) return response.unprocessableEntity({message: 'فایل انتخاب نشده است.'})
+    if (!document.isValid) {
+      const error = document.errors[0]
+      const message = error.type === 'size'
+        ? 'حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.'
+        : 'فرمت فایل مجاز نیست. فرمت‌های مجاز: pdf, zip'
+      return response.unprocessableEntity({message})
+    }
+    const old = product.document
+    const path = await this.upload(document, 'products/media/' + FileSystem.getDate())
+    await product.merge({
+      document: path,
+      documentName: document.clientName,
+      documentSize: document.size,
+      documentType: document.extname || null,
+    }).save()
+    await this.removeFile(old)
+    return response.ok(product)
+  }
+
+  public async destroyDocument({request, response}: HttpContextContract) {
+    const product = await Product.findOrFail(request.param('pid'))
+    await this.removeFile(product.document)
+    await product.merge({
+      document: null,
+      documentName: null,
+      documentSize: null,
+      documentType: null,
+    }).save()
+    return response.ok(product)
+  }
+
+  public async aparatUrl({request, response}: HttpContextContract) {
+    const product = await Product.findOrFail(request.param('pid'))
+    const body = request.body()
+    const url = body.aparat_url
+    const deleteVideo = body.delete_video === true
+    if (!url) {
+      await product.merge({aparatUrl: null}).save()
+      return response.ok(product)
+    }
+    await product.merge({aparatUrl: url}).save()
+    if (deleteVideo && product.video) {
+      await this.removeFile(product.video)
+      await product.merge({video: null, videoName: null, videoSize: null}).save()
+    }
+    return response.ok(product)
+  }
+
+  private async upload(file: any, directory: string) {
+    const name = Date.now() + '-' + Math.random().toString(36).slice(2, 10) + '.' + file.extname
+    await file.moveToDisk(directory, {name})
+    return '/' + directory + '/' + name
+  }
+
+  private async removeFile(path: string | null) {
+    if (!path) return
+    await Drive.delete(path)
   }
 
 }
