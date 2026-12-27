@@ -153,7 +153,7 @@
                 </div>
                 <div class="pr-3 min-w-0 flex-1">
                   <span class="block text-sm font-bold">فایل PDF یا ZIP آلبوم</span>
-                  <span class="block text-[11px] text-neutral-500 mt-0.5">حداکثر ۵۰ مگابایت • pdf, zip</span>
+                  <span class="block text-[11px] text-neutral-500 mt-0.5">حداکثر ۱۰۰ مگابایت • pdf, zip</span>
                 </div>
               </div>
               <div v-if="model.document" class="mt-3 rounded-lg bg-neutral-100 px-3 py-2.5">
@@ -711,8 +711,8 @@ export default {
       if (!['pdf', 'zip'].includes(ext)) {
         return this.$store.dispatch('alerts/update', {message: 'فرمت فایل مجاز نیست. فرمت‌های مجاز: pdf, zip', type: 'error'})
       }
-      if (file.size > 50 * 1024 * 1024) {
-        return this.$store.dispatch('alerts/update', {message: 'حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.', type: 'error'})
+      if (file.size > 100 * 1024 * 1024) {
+        return this.$store.dispatch('alerts/update', {message: 'حجم فایل نباید بیشتر از ۱۰۰ مگابایت باشد.', type: 'error'})
       }
       this.documentUploading = true
       if (window.progress) window.progress.start()

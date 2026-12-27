@@ -413,14 +413,14 @@ export default class ProductsController {
   public async document({request, response}: HttpContextContract) {
     const product = await Product.findOrFail(request.param('pid'))
     const document = request.file('document', {
-      size: '50mb',
+      size: '100mb',
       extnames: ['pdf', 'zip'],
     })
     if (!document) return response.unprocessableEntity({message: 'فایل انتخاب نشده است.'})
     if (!document.isValid) {
       const error = document.errors[0]
       const message = error.type === 'size'
-        ? 'حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.'
+        ? 'حجم فایل نباید بیشتر از ۱۰۰ مگابایت باشد.'
         : 'فرمت فایل مجاز نیست. فرمت‌های مجاز: pdf, zip'
       return response.unprocessableEntity({message})
     }
