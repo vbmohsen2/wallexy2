@@ -24,20 +24,12 @@
 
           <!-- راه‌های ارتباط سریع -->
           <ul class="mt-4 space-y-1.5 text-sm">
-<!--            <li>-->
-<!--              <a class="group flex items-center gap-2 whitespace-nowrap text-neutral-400 transition-colors hover:text-emerald-400"-->
-<!--                 href="tel:09904283848" title="شماره همراه پشتیبانی فروش">-->
-<!--                <icon :name="icons.cellphone" class="text-emerald-500/80 transition-colors group-hover:text-emerald-400" size="16"/>-->
-<!--                <span class="text-neutral-500">پشتیبانی فروش:</span>-->
-<!--                <span dir="ltr" v-text="getNumber('0990 428 3848')"></span>-->
-<!--              </a>-->
-<!--            </li>-->
             <li>
               <a class="group flex items-center gap-2 whitespace-nowrap text-neutral-400 transition-colors hover:text-emerald-400"
-                 href="tel:09015656733" title="شماره همراه پشتیبانی همکار">
+                 href="tel:09904283848" title="شماره همراه پشتیبانی فروش">
                 <icon :name="icons.phone" class="text-emerald-500/80 transition-colors group-hover:text-emerald-400" size="16"/>
-                <span class="text-neutral-500">پشتیبانی همکار:</span>
-                <span dir="ltr" v-text="getNumber('0901 565 6733')"></span>
+                <span class="text-neutral-500">پشتیبانی فروش:</span>
+                <span dir="ltr" v-text="getNumber('0990 428 3848')"></span>
               </a>
             </li>
             <li>

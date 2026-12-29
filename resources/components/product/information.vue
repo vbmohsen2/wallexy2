@@ -226,39 +226,6 @@
               <span v-if="width && width > 0" class="absolute overflow-hidden overflow-ellipsis whitespace-nowrap w-24 -top-6 right-0 text-right rtl"
                     v-text="getDimension(width)"></span>
             </div>
-            <xdialog v-model="quideDialog">
-              <template #active="{active}">
-                <div  v-if="available" class="w-full flex">
-                  <button class="mb-5 px-6 py-2 mx-auto md:mx-0 text-center rounded-full border border-neutral-600 relative md:justify-start w-52" @click="active">
-                    <icon :name="icons.circle" class="text-neutral-500 absolute right-2" size="16"/>
-                    <icon :name="icons.circle" class="text-neutral-900 absolute right-2 animate-ping" size="16"/>
-                    <span class="block -mt-0.5">راهنمای خرید</span>
-                    <icon :name="icons.circle" class="text-neutral-500 absolute left-2 top-2" size="16"/>
-                    <icon :name="icons.circle" class="text-neutral-900 absolute left-2 top-2 animate-ping" size="16"/>
-                  </button>
-                </div>
-              </template>
-              <div class="w-[90vw] md:w-[500px] p-3 bg-white rounded-xl">
-                <row class="border-b border-gray-200 pb-2 w-full">
-                  <btn icon @click="quideDialog = false">
-                    <icon :name="icons.close"></icon>
-                  </btn>
-                </row>
-                <div class="p-3">
-                  <span v-if="availableModels[selectedModel].count > 1000"  class="block py-1">تمامی کدهای این آلبوم موجود است</span>
-                  <span v-else class="block py-1">لطفا قبل از خرید محصول, موجودی کد مورد نظر خود را استعلام بگیرید</span>
-                  <span class="block py-1">پس از ثبت سفارش همکاران ما جهت دریافت کد محصول و ارائه اطلاعات تکمیلی درباره سفارش را به اطلاع شما خواهند رساند</span>
-                  <span class="block py-1">سفارش های موجود در انبار های والکسی حداکثر تا یک روز کاری ارسال خواهد شد</span>
-                  <span class="block py-1">سفارش های ناموجود در انبار های والکسی حداکثر تا دو روز کاری و به صورت مستقیم از شرکت سازنده ارسال خواهد شد</span>
-                </div>
-                <row class="w-full justify-end border-t border-gray-200 pt-2">
-                  <btn @click="quideDialog = false">
-                    <icon :name="icons.check" size="20"/>
-                    <span class="pr-1">متوجه شدم</span>
-                  </btn>
-                </row>
-              </div>
-            </xdialog>
             <div v-if="available" class="w-52 max-w-full mx-auto md:mx-0 relative">
               <button
                   class="ml-2 w-full relative bg-neutral-900 rounded-full text-white px-3 py-2 flex cursor-pointer flex justify-center focus:outline-none transition transform active:scale-95"
@@ -340,8 +307,6 @@
                 <h3 class="text-xs font-extrabold text-neutral-800 sm:text-sm" v-text="item.title"></h3>
               </div>
 
-              <p class="mt-2 flex-1 text-[11px] leading-6 text-neutral-500 sm:text-xs" v-text="item.text"></p>
-
               <span class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#153a2e] transition-colors group-hover:text-[#c3a26b] sm:text-xs">
                 <span v-text="item.action"></span>
                 <icon :name="icons.arrow" class="transition-transform group-hover:-translate-x-0.5" size="13"/>
@@ -408,7 +373,6 @@ export default {
       width: '0',
       height: '0',
       full: false,
-      quideDialog: false,
       editorDialog: false,
       deleteDialog: false,
       releaseFav: true,
@@ -467,25 +431,18 @@ export default {
           icon: mdiRestore,
           text: '۱۰ روز ضمانت مرجوعی',
           size: '28'
-        },
-        {
-          icon: mdiHeadset,
-          text: 'مشاوره تخصصی قبل از خرید',
-          size: '28'
         }
       ],
       beforeBuy: [
         {
           icon: mdiTruckDeliveryOutline,
           title: 'نحوه ارسال و شرایط مرجوعی',
-          text: 'از هزینه و زمان ارسال سفارش و شرایط بازگشت کالا مطلع شوید.',
           action: 'مشاهده راهنما',
           link: '/shipping-return'
         },
         {
           icon: mdiRulerSquare,
           title: 'نحوه اندازه‌گیری کاغذ دیواری',
-          text: 'با راهنمای اندازه‌گیری و محاسبه‌گر آنلاین، تعداد رول مورد نیاز دیوار خود را دقیق حساب کنید.',
           action: 'محاسبه تعداد رول',
           link: '/measure'
         }

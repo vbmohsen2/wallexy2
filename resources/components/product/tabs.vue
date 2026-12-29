@@ -6,11 +6,11 @@
              class="pb-1 cursor-pointer px-3 border-b-2"
              @click="selectTab(1)">توضیحات
         </div>
-        <div :class="tab === 2 ? 'border-neutral-700 transition-colors duration-500' : ''" class="pb-1  cursor-pointer px-3 border-b-2" @click="selectTab(2)">مشخصات</div>
-        <div :class="tab === 3 ? 'border-neutral-700 transition-colors duration-500' : ''" class="pb-1  cursor-pointer px-3 border-b-2" @click="selectTab(3)">نظرات</div>
         <div v-if="hasAlbumMedia" :class="tab === 4 ? 'border-neutral-700 transition-colors duration-500' : ''"
              class="pb-1 cursor-pointer px-3 border-b-2 whitespace-nowrap" @click="selectTab(4)">فایل آلبوم
         </div>
+        <div :class="tab === 2 ? 'border-neutral-700 transition-colors duration-500' : ''" class="pb-1  cursor-pointer px-3 border-b-2" @click="selectTab(2)">مشخصات</div>
+        <div :class="tab === 3 ? 'border-neutral-700 transition-colors duration-500' : ''" class="pb-1  cursor-pointer px-3 border-b-2" @click="selectTab(3)">نظرات</div>
       </div>
     </row>
     <container>
@@ -19,6 +19,11 @@
           <expand>
             <div v-if="product.description" v-show="tab === 1" class="p-4">
               <div class="post-class" v-html="product.description"></div>
+            </div>
+          </expand>
+          <expand>
+            <div v-if="hasAlbumMedia" v-show="tab === 4" class="p-4 pt-6">
+              <album-media :media="albumMedia"/>
             </div>
           </expand>
           <expand>
@@ -34,11 +39,6 @@
                   </row>
                 </w>
               </row>
-            </div>
-          </expand>
-          <expand>
-            <div v-if="hasAlbumMedia" v-show="tab === 4" class="p-4 pt-6">
-              <album-media :media="albumMedia"/>
             </div>
           </expand>
           <expand>
@@ -247,9 +247,10 @@ export default {
     albumMedia() {
       const product = this.product
       const category = product && product.category
-      const hasProductMedia = !!(product && (product.video || product.document || product.aparat_url))
-      if (hasProductMedia) return product
-      return category || null
+      const hasMedia = item => !!(item && (item.video || item.document || item.aparat_url))
+      if (hasMedia(product)) return product
+      if (hasMedia(category)) return category
+      return null
     },
     hasAlbumMedia() {
       return !!this.albumMedia
