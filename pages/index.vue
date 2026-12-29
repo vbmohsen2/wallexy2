@@ -59,7 +59,16 @@
           </client>
           <div class="p-3">
             <span class="h-10 overflow-hidden block text-center" v-text="product.name"></span>
-            <div v-if="product.model && product.model.count > 0">
+            <div v-if="productStatus(product) === 'inquiry'" class="flex justify-end text-md mt-3">
+              <span class="pr-0.5 font-bold text-sm pt-1">استعلام تلفنی</span>
+            </div>
+            <div v-else-if="productStatus(product) === 'discontinued'" class="flex justify-end text-md mt-3">
+              <span class="pr-0.5 font-bold text-sm pt-1">عدم تولید</span>
+            </div>
+            <div v-else-if="productStatus(product) === 'unavailable'" class="flex justify-end text-md mt-3">
+              <span class="pr-0.5 font-bold text-sm pt-1">ناموجود</span>
+            </div>
+            <div v-else-if="product.model && product.model.count > 0">
               <div v-if="product.model.percent > 0" class="flex mt-3 justify-end text-md">
                 <del class="pr-1.5" v-text="getPrice(product.model.price)"></del>
                 <span class="font-bold overflow-hidden block pr-1.5" v-text="getPrice(product.model.calculated)"></span>
@@ -86,7 +95,16 @@
           </client>
           <div class="p-3">
             <span class="h-10 overflow-hidden block text-center" v-text="product.name"></span>
-            <div v-if="product.model && product.model.count > 0">
+            <div v-if="productStatus(product) === 'inquiry'" class="flex justify-end text-md mt-3">
+              <span class="pr-0.5 font-bold text-sm pt-1">استعلام تلفنی</span>
+            </div>
+            <div v-else-if="productStatus(product) === 'discontinued'" class="flex justify-end text-md mt-3">
+              <span class="pr-0.5 font-bold text-sm pt-1">عدم تولید</span>
+            </div>
+            <div v-else-if="productStatus(product) === 'unavailable'" class="flex justify-end text-md mt-3">
+              <span class="pr-0.5 font-bold text-sm pt-1">ناموجود</span>
+            </div>
+            <div v-else-if="product.model && product.model.count > 0">
               <div v-if="product.model.percent > 0" class="flex mt-3 justify-end text-md">
                 <del class="pr-1.5" v-text="getPrice(product.model.price)"></del>
                 <span class="font-bold overflow-hidden block pr-1.5" v-text="getPrice(product.model.calculated)"></span>
@@ -374,6 +392,11 @@ export default {
           link: '/faq'
         }
       ]
+    }
+  },
+  methods: {
+    productStatus(product) {
+      return product.price_status || 'price'
     }
   },
   computed: {

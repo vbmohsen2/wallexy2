@@ -28,6 +28,9 @@ export default class Product extends BaseModel {
   public price: string
 
   @column()
+  public priceStatus: string
+
+  @column()
   public type: string
 
   @column()

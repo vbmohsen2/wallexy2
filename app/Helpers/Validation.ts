@@ -31,6 +31,7 @@ export default class Validation {
         id: schema.number.optional([rules.gt(1)]),
       })),
       price: schema.string({escape: true, trim: true}, [rules.minLength(1)]),
+      price_status: schema.enum.optional(['price', 'inquiry', 'discontinued', 'unavailable'] as const),
       filters: schema.string({escape: true, trim: true}, [rules.minLength(3)]),
       features: schema.array().members(schema.string({escape: true, trim: true}, [rules.minLength(3)]),),
       headers: schema.array().members(

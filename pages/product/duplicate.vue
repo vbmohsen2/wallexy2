@@ -50,6 +50,21 @@
       </w>
     </row>
     <row class="mt-12 px-2">
+      <h2 class="pt-0.5 text-lg">وضعیت نمایش قیمت</h2>
+    </row>
+    <row class="mt-4 px-2">
+      <w v-for="status in priceStatuses" :key="status.value" class="mt-3 sm:mt-0 px-2" sm="1/4">
+        <div :class="priceStatus === status.value ? 'border-neutral-900 bg-neutral-100' : 'border-neutral-200 bg-white'"
+             class="rounded-xl border-2 px-3 py-3 cursor-pointer text-sm font-bold text-center transition"
+             @click="priceStatus = status.value">
+          <span v-text="status.label"></span>
+        </div>
+      </w>
+    </row>
+    <p class="mb-0 mt-2 px-2 text-xs text-neutral-500">
+      این حالت در بخش قیمت صفحه محصول نمایش داده می‌شود.
+    </p>
+    <row class="mt-12 px-2">
       <h2 class="pt-0.5 text-lg">مشخصات</h2>
       <btn icon @click.native="addHeader">
         <icon :name="icons.plus" size="18"/>
@@ -107,6 +122,13 @@ export default {
       productType: '',
       productCode: '',
       productCodes: '',
+      priceStatus: 'price',
+      priceStatuses: [
+        {value: 'price', label: 'قیمت'},
+        {value: 'inquiry', label: 'استعلام تلفنی'},
+        {value: 'discontinued', label: 'عدم تولید'},
+        {value: 'unavailable', label: 'ناموجود'}
+      ],
       product: this.$page.props.product,
       features: [{value: ''}, {value: ''}, {value: ''}],
       headers: [{name: 'کلی', values: [{key: 'برند', value: ''}]}],
@@ -167,6 +189,7 @@ export default {
         code: this.productCode,
         codes: this.productCodes,
         price: this.price.toString(),
+        price_status: this.priceStatus,
         name: this.productName.trim(),
         category_id: this.product.category_id,
         normalized: this.productName.replace(/آ/g, 'ا'),
@@ -238,6 +261,7 @@ export default {
     this.productType = this.product.type;
     this.productCode = this.product.code;
     this.productCodes = this.product.codes
+    this.priceStatus = this.product.price_status || 'price'
     this.models = this.product.models.map(model => {
       delete model.id
       return model

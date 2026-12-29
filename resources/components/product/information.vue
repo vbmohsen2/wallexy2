@@ -159,7 +159,7 @@
             <div class="text-neutral-600 mb-8 flex justify-center md:justify-start">
               <span v-for="(feature , i) in  product.features" :key="i" class="px-3 md:pr-0" v-text="feature"/>
             </div>
-            <div v-if="available && availableModels.length > 1" class="mb-8 w-52 max-w-full flex mx-auto md:mx-0">
+            <div v-if="purchasable && availableModels.length > 1" class="mb-8 w-52 max-w-full flex mx-auto md:mx-0">
               <xmenu v-model="menu" class="w-full" close-on-click>
                 <template #active="{active}">
                   <div class="w-full relative bg-white rounded-full border-neutral-700 border px-3 py-2 flex cursor-pointer" @click="active">
@@ -175,7 +175,7 @@
                 </row>
               </xmenu>
             </div>
-            <w v-if="available" class="text-lg mb-8 text-center md:text-right ">
+            <w v-if="priceState === 'price'" class="text-lg mb-8 text-center md:text-right ">
               <div v-if="availableModels[selectedModel].percent > 0">
                 <span class="font-bold" v-text="poster ? 'هر متر مربع ' : 'هر ' +  product.type"></span>
                 <del class="pr-1" v-text="getPrice(availableModels[selectedModel].price)"></del>
@@ -191,7 +191,24 @@
                 <span> روز پیش</span>
               </div>
             </w>
-            <div v-if="available && !poster" class="mb-5 w-52 max-w-full mx-auto md:mx-0 flex ltr">
+            <w v-else class="text-lg mb-8 text-center md:text-right">
+              <a v-if="priceState === 'inquiry'" href="tel:+989904283848"
+                 class="inline-flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 transition hover:border-sky-300 hover:bg-sky-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+                 title="تماس با پشتیبانی فروش برای استعلام قیمت">
+                <span class="text-sky-700">
+                  <icon :name="icons.phone" size="20"/>
+                </span>
+                <span class="flex flex-col items-start">
+                  <span class="font-bold text-sky-800">استعلام تلفنی</span>
+                  <span class="mt-0.5 text-xs text-sky-600">برای تماس کلیک کنید</span>
+                </span>
+              </a>
+              <div v-else class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-4 py-2 font-bold text-rose-600">
+                <icon :name="icons.unavailale" size="20"/>
+                <span v-text="priceState === 'unavailable' ? 'ناموجود' : 'عدم تولید'"></span>
+              </div>
+            </w>
+            <div v-if="purchasable && !poster" class="mb-5 w-52 max-w-full mx-auto md:mx-0 flex ltr">
               <button
                   class="w-12 relative border-neutral-700 rounded-l-full bg-white border px-3 pt-1 pb-[5px] flex cursor-pointer flex justify-center focus:outline-none transition transform active:scale-95"
                   @click="parseInt(count) >= parseInt(availableModels[selectedModel].count) ? null : count = (parseInt(count) + 1).toString()">
@@ -209,7 +226,7 @@
                 <icon :name="icons.down" class="transform transition-transform" size="20"></icon>
               </button>
             </div>
-            <div v-if="available && poster" class="mb-5 w-52 max-w-full mx-auto md:mx-0 flex mt-1.5 relative ltr">
+            <div v-if="purchasable && poster" class="mb-5 w-52 max-w-full mx-auto md:mx-0 flex mt-1.5 relative ltr">
               <label class="relative">
                 <span class="absolute z-10 top-1.5 right-2">ارتفاع</span>
                 <input v-model="height" class="poster-input relative bg-white border-neutral-700 rounded-l-full border pl-2 pr-10 py-1.5 text-left focus:outline-none" type="number"
@@ -226,7 +243,7 @@
               <span v-if="width && width > 0" class="absolute overflow-hidden overflow-ellipsis whitespace-nowrap w-24 -top-6 right-0 text-right rtl"
                     v-text="getDimension(width)"></span>
             </div>
-            <div v-if="available" class="w-52 max-w-full mx-auto md:mx-0 relative">
+            <div v-if="purchasable" class="w-52 max-w-full mx-auto md:mx-0 relative">
               <button
                   class="ml-2 w-full relative bg-neutral-900 rounded-full text-white px-3 py-2 flex cursor-pointer flex justify-center focus:outline-none transition transform active:scale-95"
                   @click="add">
@@ -239,11 +256,6 @@
                 </div>
               </div>
             </div>
-            <div v-else class="text-lg font-bold text-center md:text-right">
-              <icon :name="icons.unavailale" class="text-rose-600" inline/>
-              <span class="font-bold inline-flex transform -translate-y-2">عدم تولید</span>
-              <icon :name="icons.unavailale" class="text-rose-600" inline/>
-            </div>
           </div>
         </w>
       </row>
@@ -255,7 +267,7 @@
           <img :alt="relate.name" :src="relate.photo ? relate.photo.normal : '/logo/logo.svg'"/>
           <div class="p-3">
             <span class="h-10 overflow-hidden block text-center" v-text="relate.name"></span>
-            <div v-if="relate.model && relate.model.count > 0">
+            <div v-if="relatedPriceState(relate) === 'price'">
               <div v-if="relate.model.percent > 0" class="flex mt-3 justify-end text-md">
                 <del class="pr-1.5" v-text="getPrice(relate.model.price)"></del>
                 <span class="font-bold overflow-hidden block pr-1.5" v-text="getPrice(relate.model.calculated)"></span>
@@ -267,9 +279,9 @@
               </div>
             </div>
             <div v-else class="flex justify-end text-md mt-3">
-              <icon :name="icons.unavailale"/>
-              <span class="pr-0.5 font-bold text-sm pt-1">عدم تولید</span>
-              <icon :name="icons.unavailale"/>
+              <icon v-if="relatedPriceState(relate) !== 'inquiry'" :name="icons.unavailale"/>
+              <span class="pr-0.5 font-bold text-sm pt-1" v-text="relatedPriceLabel(relate)"></span>
+              <icon v-if="relatedPriceState(relate) !== 'inquiry'" :name="icons.unavailale"/>
             </div>
           </div>
         </card>
@@ -339,6 +351,7 @@ import {
   mdiCreditCardCheckOutline,
   mdiRestore,
   mdiHeadset,
+  mdiPhoneOutline,
   mdiTextBoxMultipleOutline,
   mdiShare,
   mdiStar,
@@ -389,6 +402,7 @@ export default {
         warranty: mdiShieldCheckOutline,
         truck: mdiTruckCheckOutline,
         unavailale: mdiClose,
+        phone: mdiPhoneOutline,
         parent: mdiHomeExportOutline,
         left: mdiMenuLeft,
         menu: mdiMenuDown,
@@ -462,6 +476,14 @@ export default {
     availableModels() {
       return this.product.models.filter(model => model.count > 0)
     },
+    priceState() {
+      const status = this.product.price_status || 'price'
+      if (status === 'price' && !this.available) return 'discontinued'
+      return status
+    },
+    purchasable() {
+      return this.priceState === 'price' && this.available
+    },
     bags() {
       return this.$store.state.basket.bags;
     },
@@ -481,6 +503,17 @@ export default {
       this.cleardCount = this.count
       this.count = ''
     },
+    relatedPriceState(product) {
+      const status = product.price_status || 'price'
+      if (status === 'price' && !(product.model && product.model.count > 0)) return 'discontinued'
+      return status
+    },
+    relatedPriceLabel(product) {
+      const state = this.relatedPriceState(product)
+      if (state === 'inquiry') return 'استعلام تلفنی'
+      if (state === 'unavailable') return 'ناموجود'
+      return 'عدم تولید'
+    },
     updateDescription() {
       this.editorDialog = false
       this.$emit('update-product')
@@ -498,7 +531,7 @@ export default {
       else this.$inertia.visit('/category/' + this.product.category.name.toString().replace(/\s/g, '-'))
     },
     add() {
-      if (!this.available) return;
+      if (!this.purchasable) return;
       if (this.full && !this.poster) {
         this.$store.dispatch('alerts/update', {message: 'شما حداکثر موجودی محصول را به سبد خرید خود اضافه کرده اید', type: 'success', time: 6000})
         return
