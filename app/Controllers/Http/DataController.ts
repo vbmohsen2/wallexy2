@@ -17,10 +17,10 @@ export default class DataController {
     let data = {slides, middles, banners, brands, before: {}, after: [{}]}
     data.before = {
       name: 'کاغذ دیواری',
-      products: await Product.query().preload('photo').preload('model').select('id', 'name', 'price').orderByRaw('random()').limit(8)
+      products: await Product.query().preload('photo').preload('model').select('id', 'name', 'price', 'price_status').orderByRaw('random()').limit(8)
     }
     data.after.pop()
-    const news = '"id", "name", "price", (select count(*) from "views" where "created_at" > \'' +
+    const news = '"id", "name", "price", "price_status", (select count(*) from "views" where "created_at" > \'' +
         DateTime.now().minus({month: 1}).toISO() + '\' AND "created_at" < \'' + DateTime.now().toISO() + '\' AND "products"."id" = "views"."product_id") as "count"'
     data.after.push({
       name: 'پربازدید ترین محصولات',
@@ -28,7 +28,7 @@ export default class DataController {
     })
     data.after.push({
       name: 'جدیدترین محصولات',
-      products: await Product.query().preload('photo').preload('model').select('id', 'name', 'price').orderBy('created_at', 'desc').limit(8)
+      products: await Product.query().preload('photo').preload('model').select('id', 'name', 'price', 'price_status').orderBy('created_at', 'desc').limit(8)
     })
     return inertia.render('index', {data, smartphone})
   }
@@ -80,7 +80,7 @@ export default class DataController {
     });
     keys = '(' + keys.substring(0, keys.length - 4) + ')'
     const order = 'count desc'
-    const select = 'id, name, price, (select count(*) from favourites where products.id = favourites.product_id) as count'
+    const select = 'id, name, price, price_status, (select count(*) from favourites where products.id = favourites.product_id) as count'
     const products = await Product.query().preload('model').whereRaw(keys, values).select(Database.raw(select)).orderByRaw(order).limit(4)
     return response.ok(products)
 
@@ -109,7 +109,7 @@ export default class DataController {
     const max = request.input('max') ? request.input('max') : high
     const sort = request.input('sort') ? parseInt(request.input('sort')) : 6
     let order: string
-    let select = 'id, name, price'
+    let select = 'id, name, price, price_status'
     switch (sort) {
       case 1 :
         order = 'price::int desc'
@@ -122,15 +122,15 @@ export default class DataController {
         break
       case 4 :
         order = 'count desc'
-        select = 'id, name, price, (select count(*) from sells where products.id = sells.product_id) as count'
+        select = 'id, name, price, price_status, (select count(*) from sells where products.id = sells.product_id) as count'
         break
       case 5 :
         order = 'count desc'
-        select = 'id, name, price, (select count(*) from favourites where products.id = favourites.product_id) as count'
+        select = 'id, name, price, price_status, (select count(*) from favourites where products.id = favourites.product_id) as count'
         break
       default :
         order = 'count desc'
-        select = 'id, name, price, (select count(*) from views where products.id = views.product_id) as count'
+        select = 'id, name, price, price_status, (select count(*) from views where products.id = views.product_id) as count'
         break
     }
     const products = await Product.query().preload('model').preload('photo').where(q => {

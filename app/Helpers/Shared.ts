@@ -55,7 +55,7 @@ export default class Shared {
     const max = request.input('max') ? request.input('max') : category.$extras.high
     const filters = request.input('filters') ? request.input('filters').split('.') : []
     await category.load('products', q => {
-      q.preload('photo').preload('model').select('name', 'price')
+      q.preload('photo').preload('model').select('name', 'price', 'price_status')
       if (min > 0) q.where('price', '>', parseInt(min))
       if (available) q.where('price', '>', 0)
       if (max < category.$extras.high) q.where('price', '<', parseInt(max))
